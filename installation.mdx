@@ -1,0 +1,123 @@
+---
+title: "Install Claude Ads on macOS, Linux, or Windows"
+description: "Install the Claude Ads skill for Claude Code on macOS, Linux, or Windows. One-command setup with automatic installer or manual clone from GitHub."
+---
+
+Claude Ads installs as a set of skill files into your `~/.claude/` directory, where Claude Code automatically discovers them. The installer handles everything: the main orchestrator skill, 17 sub-skills, 10 agents, 23 reference files, 11 industry templates, and optional Python scripts for landing page analysis.
+
+## Requirements
+
+- **Claude Code CLI** — required
+- **Git** — required (the installer clones the repository)
+- **Python 3.10+** — optional, required only for live landing page analysis with Playwright
+- **pip / pip3** — optional, required only if you want Python dependencies installed automatically
+
+## One-command install
+
+<CodeGroup>
+
+```bash macOS / Linux
+curl -fsSL https://raw.githubusercontent.com/AgriciDaniel/claude-ads/main/install.sh | bash
+```
+
+```powershell Windows PowerShell
+irm https://raw.githubusercontent.com/AgriciDaniel/claude-ads/main/install.ps1 | iex
+```
+
+</CodeGroup>
+
+The installer clones the repository to a temporary directory, copies all files to `~/.claude/`, installs Python dependencies, and cleans up. It wraps everything in a single function to prevent partial execution if the network drops mid-download.
+
+## Manual install
+
+If you prefer to inspect the installer before running it, clone the repository first:
+
+<CodeGroup>
+
+```bash macOS / Linux
+git clone https://github.com/AgriciDaniel/claude-ads.git
+cd claude-ads
+./install.sh
+```
+
+```powershell Windows PowerShell
+git clone https://github.com/AgriciDaniel/claude-ads.git
+cd claude-ads
+.\install.ps1
+```
+
+</CodeGroup>
+
+## What gets installed
+
+After installation, Claude Ads places files in two locations:
+
+| Path | Contents |
+|------|----------|
+| `~/.claude/skills/ads/` | Main orchestrator (`SKILL.md`) + 23 reference files |
+| `~/.claude/skills/ads-*/` | 17 sub-skills (one directory per sub-skill) |
+| `~/.claude/skills/ads-plan/assets/` | 11 industry templates |
+| `~/.claude/skills/ads/scripts/` | Python scripts for landing page and image analysis |
+| `~/.claude/agents/` | 10 agents (6 audit + 4 creative) |
+
+The installer confirms what was installed on completion:
+
+```
+✓ Claude Ads installed successfully!
+
+  Installed:
+    • 1 main skill (ads orchestrator)
+    • 17 sub-skills (platform + functional + creative)
+    • 10 agents (6 audit + 4 creative)
+    • 23 reference files
+    • 11 industry templates
+```
+
+## Python dependencies
+
+The `requirements.txt` included with Claude Ads covers four packages:
+
+| Package | Purpose |
+|---------|---------|
+| `requests` | HTTP requests for landing page analysis |
+| `playwright` | Headless browser for live landing page screenshots (used by `ads-dna`) |
+| `urllib3` | Underlying HTTP transport |
+| `Pillow` | Image dimension validation (used by the `format-adapter` agent) |
+
+Image generation providers (`google-genai`, `openai`, `stability-sdk`, `replicate`) are commented out in `requirements.txt` — they are only needed if you use `generate_image.py` as a standalone fallback. The default image generation path uses [banana-claude](https://github.com/AgriciDaniel/banana-claude), which requires no additional pip packages.
+
+<Tip>
+If the installer detects that banana-claude is not installed, it will print a warning with the install command. You need banana-claude only if you plan to use `/ads generate` or `/ads photoshoot`. Audits and planning commands work without it.
+</Tip>
+
+## Verify installation
+
+Start Claude Code and run a command to confirm everything is working:
+
+```bash
+claude
+```
+
+Then inside Claude Code:
+
+```
+/ads audit
+```
+
+Claude Ads will prompt you for context (industry, spend, goal, platforms) and confirm the skill is loaded.
+
+## Uninstall
+
+<CodeGroup>
+
+```bash macOS / Linux
+curl -fsSL https://raw.githubusercontent.com/AgriciDaniel/claude-ads/main/uninstall.sh | bash
+```
+
+```powershell Windows PowerShell
+irm https://raw.githubusercontent.com/AgriciDaniel/claude-ads/main/uninstall.ps1 | iex
+```
+
+</CodeGroup>
+
+The uninstaller removes the main skill directory (`~/.claude/skills/ads`), all 17 sub-skill directories, and all 10 agent files from `~/.claude/agents/`. It does not remove Python packages installed to your system.

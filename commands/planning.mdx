@@ -1,0 +1,256 @@
+---
+title: "Ad planning and competitor intelligence"
+description: "Build industry-specific ad strategies with /ads plan and research competitor campaigns with /ads competitor. Covers 11 business verticals."
+---
+
+Before you run your first ad or after a major strategic pivot, `/ads plan` and `/ads competitor` give you the scaffolding to build a well-structured campaign from the ground up. `/ads plan` generates a full strategic plan calibrated to your business type — including platform selection, campaign architecture, budget pacing, and creative production priorities. `/ads competitor` researches how your competitors are advertising across Google, Meta, LinkedIn, and TikTok, and surfaces the gaps they are leaving open.
+
+---
+
+## `/ads plan <business-type>`
+
+Generates a complete paid advertising strategy tailored to your industry vertical. The output is not a generic recommendations list — it uses one of eleven industry-specific templates to produce a platform mix, campaign architecture, budget guidelines, creative strategy, tracking setup plan, and a phased 12-week implementation roadmap.
+
+**Usage:**
+
+```text
+/ads plan saas
+/ads plan ecommerce
+/ads plan local-service
+/ads plan b2b-enterprise
+```
+
+### What `/ads plan` produces
+
+<Steps>
+  <Step title="Discovery">
+    Collects business type, products/services, target audience, current advertising status, goals (brand awareness, leads, sales, app installs), budget range, and in-house team capacity.
+  </Step>
+  <Step title="Competitive analysis">
+    Identifies top 3–5 competitors, analyzes their ad presence across platforms using Google Ads Transparency Center, Meta Ad Library, and LinkedIn Ad Library, estimates spend levels and messaging themes, and notes keyword and audience gaps.
+  </Step>
+  <Step title="Platform selection">
+    Loads the industry template and matches the business type to a recommended platform mix (primary / secondary / testing). Reads the budget allocation reference for platform selection matrix and minimum budget requirements per platform.
+  </Step>
+  <Step title="Campaign architecture">
+    Outputs a full campaign structure using a standardized naming convention (`[Platform]_[Objective]_[Audience]_[Geo]_[Date]`) with Brand, Non-Brand Prospecting (top/mid/bottom funnel), Retargeting, and Testing tiers.
+  </Step>
+  <Step title="Budget planning">
+    Applies the 70/20/10 rule: 70% on proven channels, 20% on scaling channels, 10% on testing. Includes monthly pacing guidance across four phases: testing (months 1–2), optimizing (months 3–4), scaling (months 5–6), and maintaining (ongoing).
+  </Step>
+  <Step title="Creative strategy">
+    Defines content pillars (Pain Point, Social Proof, Product Demo, Offer, Education) and a production priority plan with asset types, platforms, and quantities.
+  </Step>
+  <Step title="Tracking setup plan">
+    Lists all pixel and server-side tracking requirements per platform (Google gtag + Enhanced Conversions, Meta Pixel + CAPI, LinkedIn Insight Tag + CAPI, TikTok Pixel + Events API + ttclid, Microsoft UET + Enhanced Conversions) with implementation priority.
+  </Step>
+  <Step title="Implementation roadmap">
+    Phased rollout: Foundation (weeks 1–2), Launch (weeks 3–4), Optimize (weeks 5–8), Scale (weeks 9–12) with specific tasks and decision points at each phase.
+  </Step>
+</Steps>
+
+### Output files
+
+| File | Contents |
+|------|----------|
+| `ADS-STRATEGY.md` | Complete strategic advertising plan |
+| `CAMPAIGN-ARCHITECTURE.md` | Campaign structure with naming conventions |
+| `BUDGET-PLAN.md` | Budget allocation with monthly pacing |
+| `CREATIVE-BRIEF.md` | Creative production plan with asset specs |
+| `TRACKING-SETUP.md` | Tracking implementation checklist |
+| `IMPLEMENTATION-ROADMAP.md` | Phased rollout timeline |
+
+### Supported business types
+
+<AccordionGroup>
+  <Accordion title="saas">
+    **Primary platforms:** Google Search, LinkedIn  
+    **Secondary:** Meta, YouTube  
+    **Testing:** TikTok, Microsoft
+
+    Trial and demo-focused strategy. Long attribution windows (30–90 days). Smart Bidding requires meeting the 15 conversions/month minimum before switching from Maximize Clicks. LinkedIn ABM for enterprise segments. Key events: `trial_start`, `demo_request`, `pricing_page_visit`.
+
+    ```text
+    /ads plan saas
+    ```
+  </Accordion>
+
+  <Accordion title="ecommerce">
+    **Primary platforms:** Google Shopping/PMax, Meta  
+    **Secondary:** TikTok, YouTube  
+    **Testing:** Microsoft, LinkedIn
+
+    Shopping and Performance Max-centric with ROAS-focused bidding. Seasonal budget adjustments. Advantage+ Shopping Campaigns (ASC) for Meta. TikTok Shop integration assessment. Google Merchant Center feed quality as a prerequisite.
+
+    ```text
+    /ads plan ecommerce
+    ```
+  </Accordion>
+
+  <Accordion title="local-service">
+    **Primary platforms:** Google Search, Google Local Services Ads (LSA)  
+    **Secondary:** Meta  
+    **Testing:** Microsoft, YouTube
+
+    Call tracking required. Geographic radius targeting with "Presence only" setting. Store visits and directions as micro-conversion events. LSA Google Guarantee badge setup. Call extension mandatory.
+
+    ```text
+    /ads plan local-service
+    ```
+  </Accordion>
+
+  <Accordion title="b2b-enterprise">
+    **Primary platforms:** LinkedIn, Google Search  
+    **Secondary:** Meta  
+    **Testing:** Microsoft, TikTok
+
+    ABM-first strategy with LinkedIn company list uploads (up to 300,000 accounts). Thought Leader Ads with ≥30% budget allocation. High CPA tolerance ($50+). Long sales cycle attribution (30–90 day click windows). Pipeline metrics tracked, not just CPL.
+
+    ```text
+    /ads plan b2b-enterprise
+    ```
+  </Accordion>
+
+  <Accordion title="info-products">
+    **Primary platforms:** Meta, YouTube  
+    **Secondary:** Google Search  
+    **Testing:** TikTok
+
+    Webinar and VSL funnel architecture. Lead magnet → nurture → offer sequence. Low-ticket front-end offers to build remarketing lists. YouTube for long-form educational content that warms audiences.
+
+    ```text
+    /ads plan info-products
+    ```
+  </Accordion>
+
+  <Accordion title="mobile-app">
+    **Primary platforms:** Meta, Google App Campaigns (UAC)  
+    **Secondary:** TikTok  
+    **Testing:** Apple Search Ads
+
+    MMP (AppsFlyer, Adjust, Branch, or Singular) required before launch. In-app event optimization beyond installs (subscription_start, purchase). LTV:CPI ratio as primary success metric. SKAdNetwork + ATT compliance planning.
+
+    ```text
+    /ads plan mobile-app
+    ```
+  </Accordion>
+
+  <Accordion title="real-estate">
+    **Primary platforms:** Google Search, Meta  
+    **Secondary:** YouTube  
+    **Testing:** Microsoft
+
+    Special Ad Category (housing) compliance is mandatory — no ZIP code targeting, age 18–65+ only, no Lookalike Audiences on Meta, no income targeting on Google. Buyer and seller campaign separation. Listing-specific landing pages.
+
+    ```text
+    /ads plan real-estate
+    ```
+  </Accordion>
+
+  <Accordion title="healthcare">
+    **Primary platforms:** Google Search  
+    **Secondary:** Meta  
+    **Testing:** Microsoft, YouTube
+
+    HIPAA compliance review. LegitScript certification recommended for certain categories. Restricted targeting (no health condition targeting on Meta). Patient privacy in tracking setup — no PHI in conversion events. Platform-specific healthcare ad policies reviewed.
+
+    ```text
+    /ads plan healthcare
+    ```
+  </Accordion>
+
+  <Accordion title="finance">
+    **Primary platforms:** Google Search, Meta  
+    **Secondary:** LinkedIn  
+    **Testing:** Microsoft
+
+    Special Ad Category (credit) compliance on Meta. Required disclosures in ad copy. Google financial products policy review. LinkedIn for high-net-worth targeting. Meta financial products special category enforcement (Jan 2025).
+
+    ```text
+    /ads plan finance
+    ```
+  </Accordion>
+
+  <Accordion title="agency">
+    **Primary platforms:** Varies by client  
+    **Focus:** Multi-client management, reporting framework, white-label output
+
+    Template for agencies managing multiple client accounts. Covers client onboarding checklist, account access structure (MCC for Google, Business Manager for Meta), reporting cadence, KPI alignment per client, and escalation protocols.
+
+    ```text
+    /ads plan agency
+    ```
+  </Accordion>
+
+  <Accordion title="generic">
+    **Use when:** Business type is unclear or doesn't fit any category above
+
+    The generic template opens with a platform selection questionnaire to determine the right mix for your specific situation. It asks about target audience demographics, product/service type, sales cycle length, content production capacity, and budget — then recommends the two or three platforms that best match your constraints before proceeding with full planning.
+
+    ```text
+    /ads plan generic
+    ```
+
+    <Tip>
+      If you are unsure which business type applies, use `generic`. The questionnaire it opens will surface the right template for your situation.
+    </Tip>
+  </Accordion>
+</AccordionGroup>
+
+---
+
+## `/ads competitor`
+
+Researches how your competitors are advertising across all major platforms and produces an actionable competitive intelligence report. It draws on free public ad libraries (Google Ads Transparency Center, Meta Ad Library, LinkedIn Ad Library, TikTok Creative Center) plus your own Google Ads Auction Insights data to map the competitive landscape.
+
+**Usage:**
+
+```text
+/ads competitor
+```
+
+Claude Ads will ask you to name 3–5 competitors. You can also list them upfront: `/ads competitor acme.com widgetco.com sprocketinc.com`.
+
+### What it analyzes
+
+**Per-competitor:**
+- Active ad presence by platform (which platforms each competitor is on)
+- Ad copy analysis: headlines, CTAs, offers, tone, USPs, and customer pain points addressed
+- Creative strategy: formats used, visual style (photography/illustration/UGC/stock), video approach, creative volume (indicator of testing velocity), and refresh frequency
+- Messaging themes mapped across competitors to identify what is crowded vs. open
+- Keyword intelligence for Google and Microsoft: brand keyword bidding, keyword overlap, and gaps
+- Estimated spend levels using Auction Insights impression share, Meta Ad Library spend ranges, and estimation formulas
+
+**Cross-competitor:**
+- Messaging theme matrix (which themes each competitor owns, which are uncontested)
+- Platform gap analysis (which platforms no competitor is using)
+- Audience gaps (demographics or geographies no competitor is targeting)
+- Creative format gaps (formats no competitor is using — often a quick win)
+
+### How to use it effectively
+
+<Tip>
+  Run `/ads competitor` after `/ads audit` to combine internal performance data with external competitive context. The competitive intelligence is most actionable when you know your own account's weaknesses — you can prioritize the gaps that align with your strengths rather than chasing every competitor opportunity.
+</Tip>
+
+For Google competitive data, Auction Insights from your own account provides the most reliable signal — it shows exact impression share overlap, outranking share, and top-of-page rates against named competitors. Provide your Auction Insights export when prompted for the most accurate analysis.
+
+### Output files
+
+| File | Contents |
+|------|----------|
+| `COMPETITOR-INTELLIGENCE-REPORT.md` | Per-competitor ad presence summary, ad copy and messaging analysis, creative strategy comparison, estimated spend levels, keyword overlap and gaps |
+| `COMPETITIVE-GAPS.md` | Platform gaps, messaging opportunities, audience segments to target, creative format opportunities |
+
+---
+
+## Related guides
+
+<Columns cols={2}>
+  <Card title="/ads audit" icon="magnifying-glass" href="/commands/audit">
+    Run a full multi-platform audit before planning to ground your strategy in actual account performance data.
+  </Card>
+  <Card title="Industry templates" icon="layout-template" href="/commands/planning">
+    Each `/ads plan` template includes a phased implementation roadmap, KPI targets by month (1, 3, 6, 12), and creative production plan specific to the vertical.
+  </Card>
+</Columns>

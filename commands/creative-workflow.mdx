@@ -1,0 +1,279 @@
+---
+title: "AI creative workflow: brand DNA to ad images"
+description: "Generate on-brand ad creatives with Claude Ads. Extract brand DNA, write campaign briefs, and produce platform-sized images with the 4-command creative pipeline."
+---
+
+Claude Ads includes a four-command AI creative pipeline that takes you from a website URL to platform-sized ad images without leaving your terminal. The pipeline is designed to keep brand consistency at every step: brand colors, typography, voice, and imagery style extracted in the first command flow automatically into every subsequent stage, so generated images reflect your actual brand rather than a generic prompt.
+
+## The pipeline
+
+```
+/ads dna <url>  →  /ads create  →  /ads generate
+                                    /ads photoshoot  (standalone)
+```
+
+Each command is independently runnable. You can start at any step if you already have the upstream files, or run the full sequence from scratch. `/ads photoshoot` is standalone — it does not require a campaign brief, though it will inject brand DNA if `brand-profile.json` is present.
+
+---
+
+## `/ads dna <url>`
+
+Scans a website and extracts brand identity into `brand-profile.json` in your current directory. This file is the shared input for all downstream creative commands.
+
+**Usage:**
+
+```text
+/ads dna https://yoursite.com
+/ads dna https://yoursite.com --quick
+```
+
+The `--quick` flag fetches the homepage only and skips screenshot capture, useful when you need a fast profile with lower confidence.
+
+### What it captures
+
+The command fetches the homepage, About page, and product/services page using WebFetch, then extracts:
+
+- **Colors** — Primary brand color, secondary palette, background, text, and forbidden colors (inferred from brand positioning, e.g., "cheesy stock photos" for B2B enterprise)
+- **Typography** — Heading and body fonts from Google Fonts imports and CSS `font-family` declarations
+- **Voice** — Six axes scored 1–10 (formal/casual, rational/emotional, playful/serious, bold/subtle, traditional/innovative, expert/accessible) plus three voice descriptors
+- **Imagery style** — Photography vs. illustration vs. flat design, subject matter, composition style
+- **Aesthetic** — Mood keywords, texture (minimal/textured/mixed), and negative space density
+- **Target audience** — Age range, profession, pain points, and aspirations inferred from page content
+
+After fetching the pages, the command also captures three screenshots (homepage hero, product/services page, about page) using Playwright. These screenshots serve as visual style references during `/ads generate`, anchoring generated images to the actual brand aesthetic rather than relying on text description alone.
+
+<Note>
+  If Playwright is not installed, screenshot capture is skipped gracefully and the profile proceeds without it. To enable screenshots, run: `python3 -m playwright install chromium`
+</Note>
+
+### Output
+
+```json
+{
+  "schema_version": "1.0",
+  "brand_name": "Acme",
+  "website_url": "https://acme.com",
+  "extracted_at": "2026-04-29T10:00:00Z",
+  "voice": {
+    "formal_casual": 7,
+    "rational_emotional": 4,
+    "bold_subtle": 8,
+    "descriptors": ["direct", "confident", "approachable"]
+  },
+  "colors": {
+    "primary": "#2563EB",
+    "secondary": ["#1E40AF", "#DBEAFE"],
+    "background": "#FFFFFF",
+    "text": "#111827"
+  },
+  "typography": {
+    "heading_font": "Inter",
+    "body_font": "system-ui",
+    "pairing_descriptor": "modern sans-serif, clean hierarchy"
+  }
+}
+```
+
+After writing the file, Claude Ads prints a summary confirming the brand name, voice descriptors, primary color, typography, and number of screenshots captured.
+
+---
+
+## `/ads create`
+
+Reads `brand-profile.json` (and any audit results in the current directory) to generate a complete campaign brief with concepts, messaging, copy decks, and image generation briefs.
+
+**Usage:**
+
+```text
+/ads create
+/ads create --platforms meta google
+/ads create --objective leads
+```
+
+**Output file:** `campaign-brief.md`
+
+### What it generates
+
+The command asks for your target platforms, campaign objective, any specific offer to highlight, and how many concepts to create (default: 3). It then spawns two subagents sequentially:
+
+1. **creative-strategist** — Writes the strategic sections: brand DNA summary, campaign concepts (hypothesis, primary message, tone, visual direction, target platforms, CTA, audit issues addressed), and image generation briefs with exact prompts and dimensions for each concept × platform combination.
+
+2. **copy-writer** — Reads the completed brief and appends a Copy Deck with platform-specific headlines, primary text, and CTAs. Applies one of six copy frameworks (AIDA, PAS, BAB, 4P, FAB, Star-Story-Solution) selected based on campaign goal, platform, and audience temperature. Generates two framework variants per platform for A/B testing.
+
+<Note>
+  The two agents run **sequentially**, not in parallel. `copy-writer` reads the file `creative-strategist` writes, so parallel execution would create a race condition.
+</Note>
+
+If `ADS-AUDIT-REPORT.md` or any `*-audit-results.md` files exist in the current directory, `creative-strategist` reads them and addresses the top three audit weaknesses (creative fatigue, tracking gaps, wasted spend) in the campaign concepts. If no audit data is found, the brief notes this and suggests running `/ads audit` first.
+
+If `brand-profile.json` is not found, Claude Ads will ask whether to run `/ads dna <url>` first or to describe the brand manually.
+
+---
+
+## `/ads generate`
+
+Reads `campaign-brief.md` and `brand-profile.json` to produce platform-sized ad images. Uses **banana-claude** (v1.4.1+ with nanobanana-mcp) as the image generation provider.
+
+**Usage:**
+
+```text
+/ads generate
+/ads generate --platform meta
+/ads generate --prompt "product on white background" --ratio 9:16
+```
+
+**Output directory:** `ad-assets/[platform]/[concept]/`
+
+### API key setup
+
+`/ads generate` requires banana-claude to be configured. Run `/banana setup` to configure your API key and MCP connection. If banana-claude is not installed, the command displays setup instructions and exits — it never fails silently.
+
+<Warning>
+  Without a valid banana-claude configuration, `/ads generate` and `/ads photoshoot` will display setup instructions and stop. They do not fall back to lower-quality generation or proceed without confirmation.
+</Warning>
+
+### How generation works
+
+<Steps>
+  <Step title="Verify banana-claude">
+    Confirms banana-claude is installed and configured.
+  </Step>
+  <Step title="Load source files">
+    Reads the `## Image Generation Briefs` section from `campaign-brief.md` as the job list. Falls back to standalone mode if no brief is found (asks for prompt, platform, and filename).
+  </Step>
+  <Step title="Select banana domain mode">
+    Maps each concept to the appropriate banana domain mode based on brief content:
+    - **Product** — e-commerce, packshots
+    - **Editorial** — brand awareness, lifestyle
+    - **Cinema** — video thumbnails, dramatic
+    - **UI/Web** — app install, SaaS
+    - **Portrait** — testimonials, people
+  </Step>
+  <Step title="Spawn visual-designer agent">
+    The agent parses each image brief, injects brand colors and mood from `brand-profile.json`, generates images using banana-claude, and saves results to `ad-assets/[platform]/[concept]/`.
+  </Step>
+  <Step title="Format validation">
+    The `format-adapter` agent validates dimensions and reports any missing formats in `format-report.md`.
+  </Step>
+  <Step title="Quality gate">
+    Each generated image is scored 1–10 against the brief for brand alignment, composition, and platform fit. Images scoring below 6 are regenerated once with an adjusted prompt.
+  </Step>
+</Steps>
+
+**Standalone output dimensions:**
+
+| Platform target | Dimensions |
+|----------------|-----------|
+| `meta-feed` | 1080×1350 (4:5) |
+| `meta-reels` | 1080×1920 (9:16) |
+| `tiktok` | 1080×1920 (9:16) |
+| `google-pmax` | 1200×628 (1.91:1) |
+| `linkedin` | 1080×1080 (1:1) |
+| `youtube` | 1280×720 (16:9) |
+| `youtube-short` | 1080×1920 (9:16) |
+
+Before generating, Claude Ads shows the estimated cost based on the number of image briefs and banana pricing tiers. If the total exceeds $1.00, it asks for confirmation before proceeding.
+
+---
+
+## `/ads photoshoot`
+
+Transforms a product image or description into professional ad-ready photography in five distinct styles. Each style generates at 1:1 (Meta/LinkedIn) and 9:16 (TikTok/Reels/Stories) sizes. This command is standalone — no campaign brief is required — but it reads `brand-profile.json` if present to inject brand colors, mood keywords, and target audience context into prompts.
+
+**Usage:**
+
+```text
+/ads photoshoot
+/ads photoshoot --product ./shoe.jpg
+/ads photoshoot --styles studio floating
+/ads photoshoot --all-platforms
+```
+
+**Output directory:** `product-photos/[style]/`
+
+### The 5 photography styles
+
+<AccordionGroup>
+  <Accordion title="Studio" icon="camera">
+    Clean, e-commerce style product shot on a white seamless background with even studio lighting, soft drop shadow, and high detail product focus. Centered with slight 3/4 angle or flat lay.
+
+    **Best for:** Meta Feed, LinkedIn, Google PMax  
+    **Sizes:** 1080×1080, 1080×1920  
+    **banana mode:** Product
+  </Accordion>
+
+  <Accordion title="Floating" icon="arrow-up">
+    Dramatic levitation effect with the product suspended in mid-air against a gradient background. Atmospheric shadow below, high contrast, striking visual impact.
+
+    **Best for:** Meta Reels, TikTok, Stories  
+    **Sizes:** 1080×1080, 1080×1920  
+    **banana mode:** Product
+  </Accordion>
+
+  <Accordion title="Ingredient" icon="layers">
+    Flat lay with the product centered and surrounded by its key ingredients or materials, artfully arranged in a top-down overhead view. Editorial food photography style with intentional negative space.
+
+    **Best for:** Meta Feed, Pinterest  
+    **Sizes:** 1080×1080 (square only — optimal for this style)  
+    **banana mode:** Product
+  </Accordion>
+
+  <Accordion title="In Use" icon="hand">
+    Authentic usage context showing hands interacting with the product. Shallow depth of field, warm natural window light, authentic rather than staged. Hands only — no full face, avoiding model release complications.
+
+    **Best for:** TikTok, Meta Reels, Stories  
+    **Sizes:** 1080×1080, 1080×1920  
+    **banana mode:** Editorial
+  </Accordion>
+
+  <Accordion title="Lifestyle" icon="sun">
+    Aspirational full-context scene. The product is prominent within an environmental scene that reflects the target audience's age range, profession, and aspirations. Golden hour or clean natural lighting, editorial photography style.
+
+    **Best for:** All platforms  
+    **Sizes:** 1080×1080, 1080×1920  
+    **banana mode:** Editorial
+  </Accordion>
+</AccordionGroup>
+
+### Output structure
+
+```text
+product-photos/
+  studio/
+    product-studio-1080x1080.png
+    product-studio-1080x1920.png
+  floating/
+    product-floating-1080x1080.png
+    product-floating-1080x1920.png
+  ingredient/
+    product-ingredient-1080x1080.png
+  in-use/
+    product-in-use-1080x1080.png
+    product-in-use-1080x1920.png
+  lifestyle/
+    product-lifestyle-1080x1080.png
+    product-lifestyle-1080x1920.png
+```
+
+Before generating, Claude Ads shows a cost estimate (number of styles × sizes) and asks for confirmation if the total exceeds $0.50.
+
+---
+
+## Running the commands independently
+
+Each command can be run at any point in isolation:
+
+<Columns cols={2}>
+  <Card title="Start from DNA" icon="dna" href="/commands/creative-workflow">
+    Run `/ads dna <url>` first, then `/ads create`, then `/ads generate`. The full pipeline for a new brand.
+  </Card>
+  <Card title="Skip DNA" icon="file-text" href="/commands/creative-workflow">
+    Already have a brand profile? Run `/ads create` directly and provide brand details manually when prompted.
+  </Card>
+  <Card title="Generate from existing brief" icon="wand-2" href="/commands/creative-workflow">
+    Have a `campaign-brief.md` from a previous run? Run `/ads generate` directly to produce new images without re-running the full pipeline.
+  </Card>
+  <Card title="Product photos anytime" icon="camera" href="/commands/creative-workflow">
+    Run `/ads photoshoot` at any time. It reads `brand-profile.json` if present but works without it.
+  </Card>
+</Columns>

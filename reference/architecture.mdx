@@ -1,0 +1,155 @@
+---
+title: "Claude Ads architecture and file structure"
+description: "How Claude Ads is structured: one orchestrator skill, 17 sub-skills, 10 agents, and 23 reference files in a 3-layer directive, orchestration, and execution model."
+---
+
+Claude Ads follows the Agent Skills open standard and is built on a 3-layer architecture: a **directive layer** that captures user intent and routes commands, an **orchestration layer** that coordinates sub-skills and manages context, and an **execution layer** of specialized agents that run in parallel to perform focused analysis. Each layer has a distinct responsibility, and the boundaries between them are strictly maintained — agents never communicate directly with the user, and the orchestrator never performs analysis itself.
+
+## Directory structure
+
+After installation, Claude Ads lives entirely inside your Claude Code configuration directory:
+
+```text
+~/.claude/
+  skills/
+    ads/
+      SKILL.md                  # Main orchestrator
+      references/               # 23 on-demand reference files
+      scripts/                  # Python execution scripts
+    ads-audit/SKILL.md
+    ads-google/SKILL.md
+    ads-meta/SKILL.md
+    ads-youtube/SKILL.md
+    ads-linkedin/SKILL.md
+    ads-tiktok/SKILL.md
+    ads-microsoft/SKILL.md
+    ads-creative/SKILL.md
+    ads-landing/SKILL.md
+    ads-budget/SKILL.md
+    ads-plan/SKILL.md
+    ads-competitor/SKILL.md
+    ads-apple/SKILL.md
+    ads-dna/SKILL.md
+    ads-create/SKILL.md
+    ads-generate/SKILL.md
+    ads-photoshoot/SKILL.md
+  agents/
+    audit-google.md
+    audit-meta.md
+    audit-creative.md
+    audit-tracking.md
+    audit-budget.md
+    audit-compliance.md
+    creative-strategist.md
+    visual-designer.md
+    copy-writer.md
+    format-adapter.md
+```
+
+## How orchestration works
+
+When you run `/ads audit`, the orchestrator in `~/.claude/skills/ads/SKILL.md` takes over:
+
+<Steps>
+  <Step title="Context intake">
+    The orchestrator asks for your industry, monthly spend, primary goal, and active platforms before doing anything else. This context calibrates benchmark selection, severity scoring, and recommendation relevance.
+  </Step>
+  <Step title="Data collection">
+    You provide exported data — CSVs, screenshots, or pasted metrics from your ad platform dashboards. Claude Ads does not connect to ad platforms automatically.
+  </Step>
+  <Step title="Subagent delegation">
+    The orchestrator spawns up to 6 audit agents in parallel using the Task tool with `context: fork`. Each agent receives a scoped context and runs independently.
+  </Step>
+  <Step title="Result validation">
+    Before aggregating, the orchestrator verifies that each subagent returned valid JSON scores with all required fields.
+  </Step>
+  <Step title="Unified report">
+    Results are aggregated into an Ads Health Score (0–100) and a prioritized action plan with quick wins highlighted.
+  </Step>
+</Steps>
+
+For single-platform commands like `/ads google` or `/ads meta`, the orchestrator loads the relevant sub-skill directly and skips parallel delegation.
+
+Reference files are loaded on-demand using a RAG pattern — only the files needed for the current analysis are read. Nothing is pre-loaded at startup.
+
+<Note>
+  Agents are invoked exclusively via the Task tool with `context: fork`. They are never called through Bash or any other mechanism.
+</Note>
+
+## The 17 sub-skills
+
+Each sub-skill is a focused SKILL.md file that handles one domain of analysis or creation:
+
+| Sub-skill | Purpose |
+|-----------|---------|
+| `ads-audit` | Full multi-platform audit with parallel delegation to all 6 audit agents |
+| `ads-google` | Google Ads deep analysis: Search, PMax, Display, YouTube, Demand Gen |
+| `ads-meta` | Meta Ads deep analysis: Facebook, Instagram, Advantage+ Shopping |
+| `ads-youtube` | YouTube Ads analysis: Skippable, Shorts, Demand Gen |
+| `ads-linkedin` | LinkedIn Ads deep analysis: B2B targeting, TLA, Lead Gen forms |
+| `ads-tiktok` | TikTok Ads deep analysis: Creative-first, Smart+, TikTok Shop |
+| `ads-microsoft` | Microsoft/Bing Ads deep analysis: Copilot integration, Google import validation |
+| `ads-creative` | Cross-platform creative quality audit and fatigue detection |
+| `ads-landing` | Landing page quality assessment for ad campaigns |
+| `ads-budget` | Budget allocation optimization and bidding strategy review |
+| `ads-plan` | Strategic ad planning with 11 industry-specific templates |
+| `ads-competitor` | Competitor ad intelligence across all platforms |
+| `ads-apple` | Apple Search Ads (ASA) analysis: campaign structure, bids, Creative Sets, MMP, TAP |
+| `ads-dna` | Brand DNA extraction from a website URL, outputs `brand-profile.json` |
+| `ads-create` | Campaign concepts, copy decks, and creative briefs, outputs `campaign-brief.md` |
+| `ads-generate` | AI ad image generation with pluggable providers (Gemini, OpenAI, Stability, Replicate) |
+| `ads-photoshoot` | Product photography in 5 professional styles: Studio, Floating, Ingredient, In Use, Lifestyle |
+
+## The 10 agents
+
+Agents live in `~/.claude/agents/` and run in parallel during full audits. There are 6 audit agents and 4 creative agents:
+
+### Audit agents (6)
+
+| Agent | Scope |
+|-------|-------|
+| `audit-google` | Google Ads checks G01–G74: 74 checks across Search, PMax, Display, YouTube, Demand Gen |
+| `audit-meta` | Meta Ads checks M01–M46: 46 checks across Pixel/CAPI, Creative, Structure, Audience |
+| `audit-creative` | Cross-platform creative quality for LinkedIn, TikTok, and Microsoft (21 checks) |
+| `audit-tracking` | Conversion tracking health across all platforms (7 checks) |
+| `audit-budget` | Budget, bidding, and structure for LinkedIn, TikTok, and Microsoft (24 checks) |
+| `audit-compliance` | Compliance, settings, and performance across all platforms (18 checks) |
+
+### Creative agents (4)
+
+| Agent | Model | Purpose |
+|-------|-------|---------|
+| `creative-strategist` | Opus, maxTurns: 25 | Campaign concepts from brand profile and audit results |
+| `visual-designer` | Sonnet, maxTurns: 30 | Image generation with brand injection via `generate_image.py` |
+| `copy-writer` | Sonnet, maxTurns: 20 | Headlines, CTAs, and primary text within platform character limits |
+| `format-adapter` | Haiku, maxTurns: 15 | Asset dimension validation and spec compliance reporting |
+
+## The 23 reference files
+
+All reference files live at `~/.claude/skills/ads/references/` and are loaded on-demand:
+
+| File | Contains |
+|------|---------|
+| `scoring-system.md` | Weighted scoring algorithm and grading thresholds (A–F scale) |
+| `benchmarks.md` | Industry benchmarks by platform: CPC, CTR, CVR, ROAS across 16,000+ campaigns |
+| `bidding-strategies.md` | Bidding decision trees per platform (Smart Bidding, tROAS, tCPA, etc.) |
+| `budget-allocation.md` | Platform selection matrix, scaling rules, Marketing Efficiency Ratio (MER) |
+| `platform-specs.md` | Creative specifications across all platforms (dimensions, file sizes, character limits) |
+| `conversion-tracking.md` | Pixel, CAPI, EMQ, and ttclid implementation guides |
+| `compliance.md` | Regulatory requirements, ad policies, and privacy rules (GDPR, CCPA, Special Ad Categories) |
+| `google-audit.md` | 74-check Google Ads audit checklist |
+| `meta-audit.md` | 46-check Meta Ads audit checklist |
+| `linkedin-audit.md` | 25-check LinkedIn Ads audit checklist |
+| `tiktok-audit.md` | 25-check TikTok Ads audit checklist |
+| `microsoft-audit.md` | 20-check Microsoft Ads audit checklist |
+| `brand-dna-template.md` | Brand DNA schema and extraction guide for the `/ads dna` workflow |
+| `image-providers.md` | Provider configuration for Gemini, OpenAI, Stability AI, and Replicate |
+| `google-creative-specs.md` | PMax, RSA, and YouTube generation-ready specs |
+| `meta-creative-specs.md` | Feed, Reels, and Stories specs with safe zone overlays |
+| `linkedin-creative-specs.md` | Single image and video specs with B2B constraints |
+| `tiktok-creative-specs.md` | 9:16-only specs with safe zone overlay diagram |
+| `youtube-creative-specs.md` | Skippable, Bumper, Shorts, and Thumbnail specs |
+| `microsoft-creative-specs.md` | Multimedia Ads specs and RSA subset |
+| `gaql-notes.md` | GAQL field compatibility, deduplication patterns, and filter scope best practices |
+| `voice-to-style.md` | Brand voice axis to visual attribute mapping for image generation |
+| `copy-frameworks.md` | 6 ad copy frameworks: AIDA, PAS, BAB, 4P, FAB, Star-Story-Solution |

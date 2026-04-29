@@ -1,81 +1,126 @@
 ---
-title: "Quickstart"
-description: "Start building awesome documentation in minutes"
-icon: 'rocket'
+title: "Quickstart: run your first Claude Ads audit"
+description: "Run your first paid advertising audit with Claude Ads in under 5 minutes — context setup, data export, and reading your Ads Health Score."
 ---
 
-## Get started in three steps
+This guide walks you through your first Claude Ads audit from a clean start. By the end, you'll have run a real audit, read the Ads Health Score output, and know where to go for deeper analysis. The whole process takes about 5 minutes once you have your ad account data ready.
 
-Get your documentation site running locally and make your first customization.
+## Before you begin
 
-### Step 1: Set up your local environment
+You need two things installed:
 
-<AccordionGroup>
-  <Accordion icon="copy" title="Clone your docs locally">
-    During the onboarding process, you created a GitHub repository with your docs content if you didn't already have one. You can find a link to this repository in your [dashboard](https://dashboard.mintlify.com).
-    
-    To clone the repository locally so that you can make and preview changes to your docs, follow the [Cloning a repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) guide in the GitHub docs.
-  </Accordion>
-  <Accordion icon="rectangle-terminal" title="Start the preview server">
-    1. Install the Mintlify CLI: `npm i -g mint`
-    2. Navigate to your docs directory and run: `mint dev`
-    3. Open `http://localhost:3000` to see your docs live!
-    
-    <Tip>Your preview updates automatically as you edit files.</Tip>
-  </Accordion>
-</AccordionGroup>
+- **Claude Code** — the CLI tool that runs Claude in your terminal
+- **Claude Ads** — the audit skill ([see installation](/installation))
 
-### Step 2: Deploy your changes
+<Steps>
 
-<AccordionGroup>
-  <Accordion icon="github" title="Install our GitHub app">
-    Install the Mintlify GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app).
-    
-    Our GitHub app automatically deploys your changes to your docs site, so you don't need to manage deployments yourself.
-</Accordion>
-<Accordion icon="palette" title="Update your site name and colors">
-    For a first change, let's update the name and colors of your docs site.
+<Step title="Start Claude Code">
 
-    1. Open `docs.json` in your editor.
-    2. Change the `"name"` field to your project name.
-    3. Update the `"colors"` to match your brand.
-    4. Save and see your changes instantly at `http://localhost:3000`.
+Open your terminal and run:
 
-    <Tip>Try changing the primary color to see an immediate difference!</Tip>
-  </Accordion>
-</AccordionGroup>
+```bash
+claude
+```
 
-### Step 3: Go live
+This launches an interactive Claude Code session. All `/ads` commands are available immediately once Claude Ads is installed.
 
-<Accordion icon="rocket" title="Publish your docs">
-  1. Commit and push your changes.
-  2. Your docs will update and be live in moments!
-</Accordion>
+</Step>
+
+<Step title="Provide context">
+
+Before every audit, Claude Ads asks four questions to calibrate benchmarks and severity thresholds to your account:
+
+1. **Industry / Business type** — SaaS, E-commerce, Local Service, B2B Enterprise, Info Products, Mobile App, Real Estate, Healthcare, Finance, Agency, or Other
+2. **Monthly ad spend** — total budget and per-platform breakdown (approximate is fine)
+3. **Primary goal** — Sales/Revenue, Leads/Demos, App Installs, Calls, or Brand
+4. **Active platforms** — which platforms you're currently advertising on
+
+Claude Ads will ask these upfront in a single message. If you provide context in your first message, it skips re-asking.
+
+<Tip>
+You can front-load context to save a round-trip. For example: `"audit my Google Ads — I spend $5k/month on a SaaS product, primary goal is demos"` gives Claude Ads everything it needs to proceed directly to data collection.
+</Tip>
+
+</Step>
+
+<Step title="Export your data">
+
+Claude Ads works with data you provide — it does not connect to ad platforms automatically.
+
+**Recommended export:** last 30 days of performance data from your ad platform dashboards.
+
+You can provide data as:
+- CSV exports from your ad platform
+- Screenshots of campaign/ad group performance tables
+- Metrics pasted directly into the chat
+
+**For Google Ads specifically**, include your Search Terms Report alongside campaign data — it's one of the highest-signal inputs for the audit.
+
+<Note>
+The more complete your data, the more specific the recommendations. A full account export with campaign, ad group, and keyword-level data produces more actionable output than aggregate dashboard screenshots.
+</Note>
+
+</Step>
+
+<Step title="Run your first audit">
+
+<CodeGroup>
+
+```bash Full multi-platform audit
+/ads audit
+```
+
+```bash Google Ads only
+/ads google
+```
+
+```bash Meta Ads only
+/ads meta
+```
+
+</CodeGroup>
+
+`/ads audit` spawns 6 parallel subagents — one each for Google, Meta, creative quality, conversion tracking, budget/bidding, and compliance. All six run simultaneously and their results are aggregated into a single unified report.
+
+For a single-platform deep dive, use the platform-specific command directly. These load a dedicated sub-skill with platform-specific checks.
+
+</Step>
+
+<Step title="Read your results">
+
+Every audit ends with an **Ads Health Score** — a single 0–100 number with a letter grade:
+
+| Grade | Score | What it means |
+|-------|-------|---------------|
+| A | 90–100 | Minor optimizations only |
+| B | 75–89 | Some improvement opportunities |
+| C | 60–74 | Notable issues need attention |
+| D | 40–59 | Significant problems present |
+| F | &lt;40 | Urgent intervention required |
+
+For a full `/ads audit`, the aggregate score is weighted by platform budget share — platforms you spend more on carry more weight in the final grade.
+
+Below the score, you'll find a **per-platform breakdown** with individual scores and a **Quick Wins** section — high-impact fixes sorted by priority level (Critical, High, Medium, Low). Start with the Critical and High items; these represent the most significant revenue or data loss risks in your account.
+
+For a full explanation of the scoring algorithm, severity multipliers, and how to interpret each section, see the [Health Score guide](/guides/health-score).
+
+</Step>
+
+</Steps>
 
 ## Next steps
 
-Now that you have your docs running, explore these key features:
-
-<CardGroup cols={2}>
-
-<Card title="Write Content" icon="pen-to-square" href="/essentials/markdown">
-  Learn MDX syntax and start writing your documentation.
-</Card>
-
-<Card title="Customize style" icon="palette" href="/essentials/settings">
-  Make your docs match your brand perfectly.
-</Card>
-
-<Card title="Add code examples" icon="square-code" href="/essentials/code">
-  Include syntax-highlighted code blocks.
-</Card>
-
-<Card title="API documentation" icon="code" href="/api-reference/introduction">
-  Auto-generate API docs from OpenAPI specs.
-</Card>
-
-</CardGroup>
-
-<Note>
-  **Need help?** See our [full documentation](https://mintlify.com/docs) or join our [community](https://mintlify.com/community).
-</Note>
+<Columns cols={2}>
+  <Card title="Platform-specific audits" icon="magnifying-glass" href="/commands/platform-audits">
+    Deep-dive commands for Google, Meta, YouTube, LinkedIn, TikTok, Microsoft, and Apple Search Ads.
+  </Card>
+  <Card title="Health Score guide" icon="gauge-high" href="/guides/health-score">
+    Understand the weighted scoring algorithm, grade thresholds, and priority levels in detail.
+  </Card>
+  <Card title="Industry templates" icon="building" href="/guides/industry-templates">
+    Use `/ads plan` to get a full campaign architecture tailored to your business type.
+  </Card>
+  <Card title="Live data integration" icon="plug" href="/guides/live-data-integration">
+    Connect directly to your Google Ads account via the Google Ads MCP for API-level access.
+  </Card>
+</Columns>

@@ -1,133 +1,72 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
-icon: 'star'
+title: "Claude Ads: Paid Advertising Audit Skill for Claude Code"
+description: "Claude Ads runs 225+ checks across Google, Meta, YouTube, LinkedIn, TikTok, Microsoft, and Apple Search Ads inside Claude Code. Get a scored report with prioritized fixes."
 ---
 
-## Setting up
+Claude Ads is a Claude Code skill that brings comprehensive paid advertising audits into your AI workflow. It covers 7 major ad platforms with over 225 weighted checks, parallel subagent delegation, and an Ads Health Score (0–100) that tells you exactly where to focus your time and budget.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install Claude Ads in one command on macOS, Linux, or Windows
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Quick Start" icon="rocket" href="/quickstart">
+    Run your first audit and understand the results in minutes
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Command Reference" icon="terminal" href="/commands/audit">
+    Every `/ads` command explained with usage examples
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Platform Coverage" icon="chart-bar" href="/reference/platform-coverage">
+    225+ checks across Google, Meta, LinkedIn, TikTok, and more
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## What Claude Ads does
 
-Everything you need to create world-class documentation.
+Claude Ads orchestrates 17 specialized sub-skills and 10 agents (6 audit + 4 creative) to analyze your ad accounts. You provide data — exports, screenshots, or pasted metrics — and Claude Ads returns a structured report with actionable fixes sorted by revenue impact.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
+<CardGroup cols={2}>
+  <Card title="Ads Health Score" icon="gauge-high" href="/guides/health-score">
+    Weighted 0–100 score with letter grades across all platforms
   </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
+  <Card title="Industry Templates" icon="building" href="/guides/industry-templates">
+    Pre-built plans for SaaS, e-commerce, healthcare, and 8 more verticals
   </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
+  <Card title="Creative Workflow" icon="paintbrush" href="/commands/creative-workflow">
+    Brand DNA extraction, campaign briefs, and AI image generation
   </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
+  <Card title="Live Data Integration" icon="plug" href="/guides/live-data-integration">
+    Optional Google Ads MCP for direct API access without manual exports
   </Card>
-</Columns>
+</CardGroup>
 
-## Make your content agent ready
+## Supported platforms
 
-Make your docs work for humans and AI agents alike.
+| Platform | Checks | Key areas |
+|----------|--------|-----------|
+| Google Ads | 74 | Search, PMax, Display, YouTube, Demand Gen |
+| Meta Ads | 46 | Pixel/CAPI, Creative, Structure, Audience |
+| Apple Search Ads | 35 | Campaign structure, bids, Creative Sets, MMP, TAP |
+| LinkedIn Ads | 25 | B2B targeting, TLA, Lead Gen forms |
+| TikTok Ads | 25 | Creative-first, Smart+, TikTok Shop |
+| Microsoft Ads | 20 | Google import, Copilot, MSAN |
 
-<Columns cols={2}>
-  <Card
-    title="Prompt component"
-    icon="robot"
-    href="/agent-ready/prompt"
-  >
-    Embed shareable AI prompts readers can copy or open in Cursor.
-  </Card>
-  <Card
-    title="Visibility"
-    icon="eye"
-    href="/agent-ready/visibility"
-  >
-    Show different content to humans and agents reading your docs.
-  </Card>
-  <Card
-    title="Contextual menu"
-    icon="bolt"
-    href="/agent-ready/contextual"
-  >
-    Give readers one-click access to Claude, ChatGPT, Cursor, and more.
-  </Card>
-  <Card
-    title="AI coding tools"
-    icon="wand-magic-sparkles"
-    href="/ai-tools/claude-code"
-  >
-    Set up Claude Code, Cursor, or Windsurf with Mintlify's skill.
-  </Card>
-</Columns>
+## Get started
 
-## Need inspiration?
+<Steps>
+  <Step title="Install Claude Ads">
+    Run the one-command installer for your platform — see [Installation](/installation).
+  </Step>
+  <Step title="Start Claude Code">
+    Open your terminal and run `claude` to launch Claude Code.
+  </Step>
+  <Step title="Provide your ad data">
+    Export your account data (last 30 days recommended) or paste metrics directly into the chat.
+  </Step>
+  <Step title="Run an audit">
+    Type `/ads audit` for a full multi-platform report, or `/ads google`, `/ads meta`, etc. for a single-platform deep dive.
+  </Step>
+</Steps>
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<Note>
+Claude Ads analyzes data you provide — it does not connect to ad platforms automatically. For optional Google Ads API access, see [Live Data Integration](/guides/live-data-integration).
+</Note>

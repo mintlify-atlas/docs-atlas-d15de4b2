@@ -1,0 +1,82 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "Claude Ads",
+  "projectDescription": "A Claude Code skill that performs comprehensive paid advertising audits and optimization across Google, Meta, YouTube, LinkedIn, TikTok, Microsoft, and Apple Search Ads with 225+ weighted checks, parallel agents, and industry-specific planning templates.",
+  "theme": "palm",
+  "primaryColor": "#e47c54",
+  "lightColor": "#0c0c0c",
+  "darkColor": "#f46404",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart"
+            ]
+          },
+          {
+            "group": "Commands",
+            "pages": [
+              "commands/audit",
+              "commands/platform-audits",
+              "commands/creative-workflow",
+              "commands/planning"
+            ]
+          },
+          {
+            "group": "Guides",
+            "pages": [
+              "guides/providing-data",
+              "guides/health-score",
+              "guides/industry-templates",
+              "guides/live-data-integration"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
+              "reference/architecture",
+              "reference/quality-gates",
+              "reference/platform-coverage",
+              "reference/faq"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "225+ audit checks across 7 ad platforms with weighted severity scoring",
+    "Parallel subagent delegation for full multi-platform audits",
+    "Ads Health Score (0-100) with letter grades and prioritized action plans",
+    "11 industry-specific planning templates (SaaS, e-commerce, healthcare, etc.)",
+    "AI creative workflow: brand DNA extraction, campaign brief generation, image generation",
+    "23 built-in reference files with 2026-current benchmarks and platform specs",
+    "Auto-detects business type from ad account signals",
+    "Quality gates that enforce hard rules (no Broad Match without Smart Bidding, 3x Kill Rule, etc.)"
+  ],
+  "publicApiSurface": [
+    "/ads audit",
+    "/ads google",
+    "/ads meta",
+    "/ads youtube",
+    "/ads linkedin",
+    "/ads tiktok",
+    "/ads microsoft",
+    "/ads apple",
+    "/ads creative",
+    "/ads landing",
+    "/ads budget",
+    "/ads plan <business-type>",
+    "/ads competitor",
+    "/ads dna <url>",
+    "/ads create",
+    "/ads generate",
+    "/ads photoshoot"
+  ]
+}

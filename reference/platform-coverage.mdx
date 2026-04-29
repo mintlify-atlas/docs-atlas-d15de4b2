@@ -1,0 +1,205 @@
+---
+title: "Platform coverage: 225+ checks across 7 ad networks"
+description: "Full breakdown of Claude Ads audit coverage: check counts, scoring categories, and pass/warning/fail thresholds for all 7 supported ad platforms."
+---
+
+Claude Ads covers 225+ individual audit checks distributed across seven ad networks and four cross-platform functional domains. Each check is weighted by severity — Critical, High, Medium, or Low — and contributes to the platform's Ads Health Score (0–100). When you run `/ads audit`, all platform checks and cross-platform checks run simultaneously via parallel subagents. Individual commands like `/ads google` or `/ads meta` run only that platform's checks.
+
+## Check counts by platform
+
+| Platform | Checks | Key areas |
+|----------|--------|-----------|
+| Google Ads | 74 | Search, PMax, Display, YouTube, Demand Gen |
+| Meta Ads | 46 | Pixel/CAPI, Creative, Structure, Audience |
+| Apple Search Ads | 35 | Campaign structure, bids, Creative Sets, MMP, TAP placements |
+| LinkedIn Ads | 25 | B2B targeting, TLA, Lead Gen forms |
+| TikTok Ads | 25 | Creative-first, Smart+, TikTok Shop |
+| Microsoft Ads | 20 | Google import, Copilot, MSAN |
+
+## Cross-platform functional checks
+
+The `/ads audit` command also runs four cross-platform check sets that span all active platforms simultaneously:
+
+| Domain | Checks | What it covers |
+|--------|--------|---------------|
+| Creative | 21 | Creative quality, format compliance, fatigue detection, safe zones |
+| Tracking | 7 | Conversion tracking health, pixel firing, deduplication, attribution |
+| Budget | 24 | Budget sufficiency, bidding strategy alignment, spend distribution |
+| Compliance | 18 | Special Ad Categories, regulatory requirements, policy violations |
+
+<Note>
+  YouTube Ads checks are included in two places: within `/ads google` (covering the YouTube tab inside Google Ads), and as a dedicated deep-dive via `/ads youtube` (Skippable In-Stream, Shorts, Demand Gen). Running `/ads audit` includes the Google-level YouTube checks. Use `/ads youtube` for a focused YouTube-only analysis.
+</Note>
+
+## Google Ads
+
+**74 checks** across five campaign types: Search, Performance Max, Display, YouTube, and Demand Gen.
+
+### Scoring category weights
+
+| Category | Weight |
+|----------|--------|
+| Campaign structure and settings | High |
+| Bidding and Smart Bidding configuration | Critical |
+| Ad quality and Ad Strength | High |
+| Keyword strategy and match types | High |
+| Extensions / Assets | Medium |
+| Audience and targeting | Medium |
+| Conversion tracking | Critical |
+| Budget allocation | High |
+
+### Key thresholds
+
+| Check | Pass | Warning | Fail |
+|-------|------|---------|------|
+| Ad Strength | Excellent (11–15 headlines) | Good (8–10) | Poor/Average (&lt;8) |
+| Broad Match without Smart Bidding | None present | — | Any present |
+| CPA vs. target | ≤1.5× | 1.5–3× | >3× (Kill Rule) |
+| Conversion tracking | Active, verified | — | Missing or unverified |
+| Smart Bidding data sufficiency | ≥15 conv/month | 10–14 | &lt;10 |
+| Sitelink extensions | ≥6 | 4–5 | &lt;4 |
+| RSA headlines | 12–15 | 8–11 | &lt;8 |
+
+### Data required
+
+Export from Google Ads: campaign performance (last 30 days), search terms report, ad copy report, extensions report, conversion actions, audience lists. For PMax: asset group performance and asset-level reporting.
+
+---
+
+## Meta Ads
+
+**46 checks** across four domains: Pixel/CAPI setup, Creative quality, Campaign structure, and Audience configuration.
+
+### Scoring category weights
+
+| Category | Weight |
+|----------|--------|
+| Pixel and CAPI implementation | Critical |
+| Event Match Quality (EMQ) | Critical |
+| Creative quality and diversity | High |
+| Campaign and ad set structure | High |
+| Audience targeting | High |
+| Budget and bidding | High |
+| Special Ad Category compliance | Critical |
+
+### Key thresholds
+
+| Check | Pass | Warning | Fail |
+|-------|------|---------|------|
+| Event Match Quality (EMQ) score | ≥7.0 | 5.0–6.9 | &lt;5.0 |
+| Budget per ad set | ≥5× daily CPA | 3–5× | &lt;3× |
+| Creative per ad set | ≥3 active | 2 | 1 |
+| Attribution window | 7-day click / 1-day view | Other | Missing |
+| CAPI integration | Active with deduplication | CAPI without dedup | No CAPI |
+| Special Ad Category declared | Declared if applicable | — | Required but missing |
+| Learning phase status | Exited | Active | Stuck (>14 days) |
+
+### Data required
+
+Export from Meta Ads Manager: campaign performance, ad set delivery, creative performance, audience diagnostics. From Events Manager: pixel health, EMQ scores, event volume.
+
+---
+
+## YouTube Ads
+
+YouTube Ads analysis is available in two modes:
+
+- **`/ads google`** — includes YouTube campaign checks as part of the full Google Ads audit (YouTube tab in Google Ads)
+- **`/ads youtube`** — dedicated deep-dive covering Skippable In-Stream, Non-Skippable, Bumper, In-Feed, and YouTube Shorts
+
+### Key thresholds
+
+| Check | Pass | Warning | Fail |
+|-------|------|---------|------|
+| View rate (Skippable) | ≥30% | 20–29% | &lt;20% |
+| Earned actions rate | Positive trend | Flat | Declining |
+| Brand Safety suitability tier | Standard or higher | Limited inventory | Restricted |
+| Bumper duration | ≤6s | — | >6s |
+| Shorts aspect ratio | 9:16 (1080×1920) | — | Non-vertical |
+
+### Data required
+
+YouTube campaign report from Google Ads, video performance report, audience performance. For Shorts: Shorts-specific reporting from the YouTube tab.
+
+---
+
+## LinkedIn Ads
+
+**25 checks** covering B2B-specific campaign patterns, Thought Leader Ads (TLA), and Lead Gen form performance.
+
+### Key thresholds
+
+| Check | Pass | Warning | Fail |
+|-------|------|---------|------|
+| Audience size | 50,000–300,000 | 10,000–49,999 | &lt;10,000 or >500,000 |
+| Lead Gen form completion rate | ≥10% | 5–9% | &lt;5% |
+| Click-through rate | ≥0.5% | 0.3–0.49% | &lt;0.3% |
+| Frequency (7-day) | &lt;4 | 4–6 | >6 |
+| Company targeting overlap | Minimal | Moderate | High (cannibalization risk) |
+
+### Data required
+
+LinkedIn Campaign Manager export: campaign performance, demographic data, lead gen form performance, audience insights.
+
+---
+
+## TikTok Ads
+
+**25 checks** with a creative-first emphasis, covering Smart+ campaigns, TikTok Shop, and Spark Ads.
+
+### Key thresholds
+
+| Check | Pass | Warning | Fail |
+|-------|------|---------|------|
+| Video completion rate (VCR) | ≥25% | 15–24% | &lt;15% |
+| Budget vs. CPA | ≥50× CPA | 20–49× | &lt;20× |
+| Creative with audio | 100% | — | Any silent video |
+| Creative refresh cadence | New creative every 7–14 days | 14–21 days | >21 days (fatigue risk) |
+| Safe zone compliance | All text within safe box | — | Text in UI overlay zone |
+
+### Data required
+
+TikTok Ads Manager export: campaign performance, ad group performance, creative performance. For TikTok Shop: product catalog and shop performance data.
+
+---
+
+## Microsoft Ads
+
+**20 checks** focused on Google import quality, Copilot placement configuration, and Microsoft Search Audience Network (MSAN).
+
+### Key thresholds
+
+| Check | Pass | Warning | Fail |
+|-------|------|---------|------|
+| Import sync status | Current (&lt;7 days) | 7–14 days | >14 days or broken |
+| Microsoft-specific extensions | ≥1 unique extension | — | Google-only assets |
+| Copilot placement opt-in | Configured | — | Not reviewed |
+| Bid adjustments (Microsoft audience) | Adjusted | Inherited from Google | None |
+
+<Tip>
+  Google Ads policy approvals do not transfer to Microsoft. Ads approved on Google may be disapproved on Microsoft Ads due to separate review processes. Always validate post-import.
+</Tip>
+
+### Data required
+
+Microsoft Ads export: campaign performance, import history, extension report. Comparison against the source Google Ads export is recommended to validate import accuracy.
+
+---
+
+## Apple Search Ads
+
+**35 checks** covering campaign structure, keyword bidding, Creative Sets, Mobile Measurement Partner (MMP) integration, and Today tab / Search tab / Product Page placement (TAP).
+
+### Key thresholds
+
+| Check | Pass | Warning | Fail |
+|-------|------|---------|------|
+| MMP integration | Active with SKAN and ATT | SKAN without ATT data | No MMP |
+| ATT opt-in rate | ≥35% | 20–34% | &lt;20% |
+| Creative Set asset coverage | All placements covered | Partial | Missing required assets |
+| Keyword match type distribution | Mix of exact + broad | Broad only | No exact match keywords |
+| Cost-per-install vs. LTV | CPI &lt;20% LTV | 20–30% | >30% |
+
+### Data required
+
+Apple Search Ads export: campaign performance, ad group and keyword performance, Creative Set performance. MMP export (Adjust, AppsFlyer, Branch, etc.) for post-install event data and LTV metrics.

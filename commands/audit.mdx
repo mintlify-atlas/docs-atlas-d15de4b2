@@ -1,0 +1,154 @@
+---
+title: "/ads audit — Full Multi-Platform Ad Audit"
+description: "Run a complete paid advertising audit across all active platforms. Spawns 6 parallel agents for Google, Meta, creative, tracking, budget, and compliance checks."
+---
+
+`/ads audit` is the flagship command in Claude Ads. It orchestrates a complete analysis of your paid advertising accounts by spawning six specialist subagents in parallel — each independently evaluating a distinct domain — and then aggregating their results into a single **Ads Health Score (0–100)** with a prioritized action plan. Because the agents run concurrently, a full audit across all active platforms typically completes in the same time it would take to run a single platform check.
+
+## How to invoke it
+
+```text
+/ads audit
+```
+
+No arguments are required. Claude Ads will ask four context questions first, then request your account data.
+
+## Context questions Claude Ads asks first
+
+Before any analysis begins, Claude Ads collects four pieces of context in a single message. Without this information, benchmarks default to generic averages that may not match your account size or industry.
+
+<AccordionGroup>
+  <Accordion title="1. Industry / Business type">
+    Which best describes your business?
+
+    SaaS · E-commerce · Local Service · B2B Enterprise · Info Products · Mobile App · Real Estate · Healthcare · Finance · Agency · Other
+
+    This determines which industry benchmarks apply. A SaaS account with a $200 CPA is healthy; the same CPA on an e-commerce store selling $30 products is a critical issue.
+  </Accordion>
+  <Accordion title="2. Monthly ad spend">
+    Total budget and, if possible, a per-platform breakdown. Approximate figures are fine.
+
+    Spend level affects which recommendations apply. Smart Bidding on Google requires at least 15 conversions per month — that threshold means nothing on a $300/month account.
+  </Accordion>
+  <Accordion title="3. Primary goal">
+    Sales / Revenue · Leads / Demos · App Installs · Calls · Brand Awareness
+
+    The goal determines which conversion events are treated as primary and how severity is weighted. A tracking gap for purchases is Critical for an e-commerce account; it may be Medium for a brand-awareness campaign.
+  </Accordion>
+  <Accordion title="4. Active platforms">
+    Which platforms are you currently advertising on?
+
+    The audit only evaluates platforms you're actively using. Platforms with no budget allocation are skipped.
+  </Accordion>
+</AccordionGroup>
+
+<Tip>
+  If you provide context upfront — for example, "audit my ads, I spend $10k/month on SaaS, Google and Meta only" — Claude Ads extracts that information and skips the questions entirely.
+</Tip>
+
+## The 6 parallel subagents
+
+After context is collected and account data is provided, Claude Ads spawns six subagents simultaneously via the Task tool with `context: fork`. Each agent operates independently against its assigned domain.
+
+<Columns cols={2}>
+  <Card title="audit-google" icon="google" href="/commands/platform-audits">
+    74 checks across Search, Performance Max, Display, YouTube, and Demand Gen. Evaluates conversion tracking, wasted spend, account structure, keywords, ad assets, and settings.
+  </Card>
+  <Card title="audit-meta" icon="meta" href="/commands/platform-audits">
+    46 checks across Pixel and CAPI health, creative diversity and fatigue, account structure, learning phase health, and audience targeting. Includes Advantage+ assessment.
+  </Card>
+  <Card title="audit-creative" icon="paintbrush" href="/commands/platform-audits">
+    21 cross-platform creative quality checks for LinkedIn (4), TikTok (12), and Microsoft (5). Evaluates format diversity, safe zone compliance, Spark Ads adoption, and native content quality.
+  </Card>
+  <Card title="audit-tracking" icon="chart-line" href="/commands/platform-audits">
+    7 conversion tracking health checks across LinkedIn (Insight Tag + CAPI), TikTok (Pixel + Events API + ttclid passback), and Microsoft (UET tag + Enhanced Conversions + Google import validation).
+  </Card>
+  <Card title="audit-budget" icon="circle-dollar-sign" href="/commands/platform-audits">
+    24 budget and bidding checks across LinkedIn (9), TikTok (8), and Microsoft (7). Evaluates bid strategy appropriateness, budget sufficiency for learning phase exit, and cross-platform allocation against the 70/20/10 framework.
+  </Card>
+  <Card title="audit-compliance" icon="shield-check" href="/commands/platform-audits">
+    18 compliance, settings, and performance benchmark checks across LinkedIn Lead Gen Forms (10), TikTok performance (3), and Microsoft settings (5). Also verifies GDPR/CCPA, Special Ad Categories, and platform policy adherence across all platforms.
+  </Card>
+</Columns>
+
+<Note>
+  `audit-google` and `audit-meta` are dedicated full-platform agents. The remaining four agents divide LinkedIn, TikTok, and Microsoft coverage by domain (creative, tracking, budget, compliance) to avoid duplication.
+</Note>
+
+## Validation step
+
+Before aggregating scores, Claude Ads validates that each subagent returned a complete result with all required fields and valid JSON scores. If an agent fails to return a valid score — due to insufficient data or an error — the audit proceeds with the available platforms and notes the gap in the report. Results are never silently omitted.
+
+## Output: Ads Health Score and report
+
+### Ads Health Score (0–100)
+
+The aggregate score is a budget-weighted average of all per-platform scores:
+
+```
+Aggregate = Sum(Platform_Score × Platform_Budget_Share)
+```
+
+| Grade | Score | Meaning |
+|-------|-------|---------|
+| A | 90–100 | Minor optimizations only |
+| B | 75–89 | Some improvement opportunities |
+| C | 60–74 | Notable issues need attention |
+| D | 40–59 | Significant problems present |
+| F | \<40 | Urgent intervention required |
+
+### Per-platform scoring weights
+
+| Platform | Category weights |
+|----------|-----------------|
+| Google | Conversion Tracking 25%, Wasted Spend 20%, Structure 15%, Keywords 15%, Ads 15%, Settings 10% |
+| Meta | Pixel/CAPI 30%, Creative 30%, Structure 20%, Audience 20% |
+| LinkedIn | Tech Setup 25%, Audience 25%, Creative 20%, Lead Gen 15%, Budget 15% |
+| TikTok | Creative 30%, Tech Setup 25%, Bidding 20%, Structure 15%, Performance 10% |
+| Microsoft | Tech Setup 25%, Syndication 20%, Structure 20%, Creative 20%, Settings 15% |
+
+### Priority levels
+
+Every finding is assigned one of four priority levels:
+
+- **Critical** — Revenue or data loss risk. Fix immediately.
+- **High** — Significant performance drag. Fix within 7 days.
+- **Medium** — Optimization opportunity. Fix within 30 days.
+- **Low** — Best practice, minor impact. Add to backlog.
+
+### Quick Wins
+
+Any finding that is Critical or High severity *and* can be fixed in under 15 minutes is flagged as a Quick Win and sorted by estimated impact. Quick Wins appear prominently at the top of the action plan.
+
+## Output files
+
+The audit produces three output files in your working directory:
+
+| File | Contents |
+|------|----------|
+| `ADS-AUDIT-REPORT.md` | Full multi-platform findings with per-check pass/warning/fail results, executive summary, per-platform sections, and cross-platform analysis |
+| `ADS-ACTION-PLAN.md` | Prioritized recommendations sorted Critical → High → Medium → Low |
+| `ADS-QUICK-WINS.md` | Items fixable in under 15 minutes with high impact, sorted by impact |
+
+### Report structure
+
+`ADS-AUDIT-REPORT.md` is organized as follows:
+
+<Steps>
+  <Step title="Executive summary">
+    Aggregate Ads Health Score with grade, per-platform scores, detected business type, active platforms, top 5 critical issues, and top 5 quick wins.
+  </Step>
+  <Step title="Per-platform sections">
+    For each active platform: platform health score with grade, category breakdown with pass/warning/fail per check, platform-specific quick wins, and detailed findings with remediation steps.
+  </Step>
+  <Step title="Cross-platform analysis">
+    Budget allocation assessment (actual vs. recommended), tracking consistency check (are the same conversion events tracked everywhere?), creative consistency (is messaging aligned?), and attribution overlap (are platforms double-counting conversions?).
+  </Step>
+  <Step title="Strategic recommendations">
+    Platform prioritization based on detected business type, budget reallocation recommendations, scaling opportunities (campaigns ready for more budget), and a kill list (campaigns and ad groups to pause immediately).
+  </Step>
+</Steps>
+
+<Tip>
+  Provide your ad account exports before running the audit rather than waiting to be prompted. The audit works from exports, screenshots, or pasted metrics — whichever is easiest to share. For direct Google Ads API access without manual exports, install the [Google Ads MCP server](https://github.com/googleads/google-ads-mcp) alongside Claude Ads.
+</Tip>

@@ -1,0 +1,65 @@
+---
+title: "Claude Ads: AI-Powered Paid Advertising Audits"
+description: "225+ audit checks across Google, Meta, YouTube, LinkedIn, TikTok, Microsoft, and Apple Search Ads — weighted scoring, parallel agents, and industry templates."
+---
+
+Claude Ads is a paid advertising audit skill for Claude Code. It brings structured, weighted analysis of your ad accounts directly into your AI workflow — covering 7 major platforms with over 225 checks, an Ads Health Score (0–100), and industry-specific templates that calibrate recommendations to your business type and budget. Instead of manually reviewing ad accounts or switching between dashboards, you provide your exported data and Claude Ads returns a prioritized action plan sorted by revenue impact.
+
+## Key features
+
+<Columns cols={2}>
+  <Card title="225+ audit checks" icon="list-check" href="/reference/platform-coverage">
+    Weighted checks covering search, creative, audience, bidding, tracking, compliance, and budget across all supported platforms.
+  </Card>
+  <Card title="Ads Health Score" icon="gauge-high" href="/guides/health-score">
+    A single 0–100 score with letter grades (A–F) aggregated across platforms, weighted by budget share.
+  </Card>
+  <Card title="Industry templates" icon="building" href="/guides/industry-templates">
+    Pre-built strategy frameworks for 11 verticals: SaaS, e-commerce, local service, B2B enterprise, healthcare, finance, and more.
+  </Card>
+  <Card title="AI creative workflow" icon="paintbrush" href="/commands/creative-workflow">
+    Brand DNA extraction, campaign briefs, copywriting, and AI image generation via a sequential four-step pipeline.
+  </Card>
+  <Card title="Parallel agents" icon="bolt" href="/commands/audit">
+    Full audits spawn 6 subagents simultaneously — one per domain (Google, Meta, creative, tracking, budget, compliance) — for maximum speed.
+  </Card>
+  <Card title="Reference library" icon="book-open" href="/reference/architecture">
+    23 on-demand reference files with 2026-current benchmarks, bidding decision trees, platform creative specs, and compliance requirements.
+  </Card>
+</Columns>
+
+## How it works
+
+Claude Ads uses a three-layer architecture: an **orchestrator**, **sub-skills**, and **agents with references**.
+
+When you run a command like `/ads audit`, the orchestrator (`/ads`) first collects context — your industry, monthly spend, primary goal, and active platforms. This step is critical: benchmarks and severity thresholds differ significantly between a $500/month local service account and a $50k/month e-commerce account.
+
+Once context is captured, the orchestrator routes your request to the appropriate sub-skill or spawns parallel agents. For a full audit, six agents run simultaneously:
+
+- `audit-google` — 74 checks across Search, PMax, Display, YouTube, and Demand Gen
+- `audit-meta` — 46 checks across Pixel/CAPI, creative, structure, and audience
+- `audit-creative` — 21 cross-platform creative quality checks for LinkedIn, TikTok, and Microsoft
+- `audit-tracking` — 7 conversion tracking health checks across all platforms
+- `audit-budget` — 24 budget allocation and bidding strategy checks
+- `audit-compliance` — 18 compliance and regulatory checks
+
+Each agent returns a structured JSON score. The orchestrator validates all results, aggregates them into a unified Ads Health Score weighted by platform budget share, and generates a prioritized action plan with Quick Wins — high-impact fixes sorted by severity: Critical, High, Medium, and Low.
+
+For individual platform commands (`/ads google`, `/ads meta`, etc.), a single sub-skill handles the full analysis. Context is still collected first, and the same scoring methodology applies.
+
+Reference files load on-demand using a RAG pattern — only the files needed for the current analysis are loaded, keeping context efficient.
+
+## Supported platforms
+
+| Platform | Checks | Key areas |
+|----------|--------|-----------|
+| Google Ads | 74 | Search, PMax, Display, YouTube, Demand Gen |
+| Meta Ads | 46 | Pixel/CAPI, Creative, Structure, Audience |
+| Apple Search Ads | 35 | Campaign structure, bids, Creative Sets, MMP, TAP placements |
+| LinkedIn Ads | 25 | B2B targeting, TLA, Lead Gen forms |
+| TikTok Ads | 25 | Creative-first, Smart+, TikTok Shop |
+| Microsoft Ads | 20 | Google import, Copilot, MSAN |
+
+<Note>
+Claude Ads analyzes data you provide — exports, screenshots, or pasted metrics from your ad platform dashboards. It does not connect to ad platform APIs automatically. Campaign creation and ad posting remain manual inside your ad platform. For optional Google Ads API access without manual exports, see [Live Data Integration](/guides/live-data-integration).
+</Note>

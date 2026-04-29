@@ -1,0 +1,234 @@
+---
+title: "Platform-specific ad audit commands"
+description: "Deep-dive audit commands for Google, Meta, YouTube, LinkedIn, TikTok, Microsoft, and Apple Search Ads — each running the full platform-specific checklist."
+---
+
+Each platform-specific command loads a dedicated sub-skill and runs the full checklist for that platform independently. These commands are useful when you want a deep dive into a single platform without waiting for a full multi-platform audit, or when you only advertise on one platform. Like `/ads audit`, every platform command asks for your industry, spend, goal, and active platforms before proceeding — those four context questions ensure benchmarks are calibrated correctly for your account.
+
+<Note>
+  All platform commands accept context upfront. For example: `/ads google` followed by "I spend $8k/month on Google for a SaaS company targeting demos" will skip the context questions and proceed directly to data collection.
+</Note>
+
+## Platform audit commands
+
+<AccordionGroup>
+  <Accordion title="/ads google — 74 checks" icon="google">
+    **Invoke:** `/ads google`
+
+    **Output file:** `GOOGLE-ADS-REPORT.md`
+
+    Deep analysis of Google Ads covering Search, Performance Max, Display, YouTube, and Demand Gen campaigns. Validates data covers at least 30 days and includes the Search Terms Report before evaluating all 74 checks.
+
+    | Category | Weight | What it checks |
+    |----------|--------|---------------|
+    | Conversion Tracking | 25% | gtag.js, Enhanced Conversions, Consent Mode v2, attribution model, offline conversions, server-side tagging |
+    | Wasted Spend | 20% | Search Terms Report recency, negative keyword coverage, display placement audit, invalid click rate, Broad Match + Smart Bidding enforcement, brand/non-brand separation |
+    | Account Structure | 15% | Campaign organization, tight ad group theming (≤15–20 keywords), RSA ad count per group, PMax structure, SKAG migration |
+    | Keywords & Quality Score | 15% | Match type strategy, QS distribution (aim ≥7 avg), low-QS flags, keyword cannibalization, impression share |
+    | Ads & Assets | 15% | RSA headline/description counts, ad strength ratings, pin usage, sitelinks (≥4), callouts (≥4), structured snippets |
+    | Settings & Targeting | 10% | Bid strategy appropriateness, budget pacing, ad schedule, device adjustments, location targeting (Presence, not Presence or Interest) |
+
+    **Key thresholds:**
+
+    | Metric | Pass | Warning | Fail |
+    |--------|------|---------|------|
+    | Quality Score (avg) | ≥7 | 5–6 | \<5 |
+    | CTR (Search) | ≥6.66% | 3–6.66% | \<3% |
+    | Wasted spend | \<10% | 10–20% | >20% |
+    | Ad Strength | Good/Excellent | Average | Poor |
+
+    **PMax deep dive:** If Performance Max campaigns exist, the audit additionally evaluates audience signals per asset group, ad strength, brand cannibalization (\<15% from brand terms), search themes configuration (up to 50 per asset group), negative keywords (up to 10,000), asset group completeness (≥5 images, ≥2 logos, ≥1 video), and Final URL expansion settings.
+
+    **AI Max for Search (2026):** If AI Max for Search is active, the audit evaluates Broad Match + AI Max integration, auto-generated headline performance, search term category relevance, and budget impact.
+
+    **MCP integration (optional):** Install the [Google Ads MCP server](https://github.com/googleads/google-ads-mcp) to pull Search Terms Reports, keyword data, conversion actions, and campaign structure automatically via the API, replacing manual exports.
+  </Accordion>
+
+  <Accordion title="/ads meta — 46 checks" icon="meta">
+    **Invoke:** `/ads meta`
+
+    **Output file:** `META-ADS-REPORT.md`
+
+    Deep analysis of Meta Ads covering Facebook and Instagram. Evaluates 46 checks with special emphasis on Pixel and CAPI health — the area with the highest impact since iOS 14.5 — and creative fatigue detection.
+
+    | Category | Weight | What it checks |
+    |----------|--------|---------------|
+    | Pixel / CAPI Health | 30% | Pixel installation, CAPI active (30–40% data loss without it post-iOS 14.5), event deduplication (≥90% dedup rate), Event Match Quality ≥8.0 for Purchase, AEM, domain verification |
+    | Creative | 30% | ≥3 formats active, ≥5 creatives per ad set, CTR decline >20% over 14 days (fatigue), video length compliance, UGC tested, Advantage+ Creative enhancements |
+    | Account Structure | 20% | CBO vs ABO intentionality, \<5 active campaigns per objective, learning phase health (\<30% in Learning Limited), ad set audience overlap \<30%, ASC for e-commerce |
+    | Audience & Targeting | 20% | Prospecting frequency \<3.0 (7-day), retargeting frequency \<8.0 (7-day), Custom Audiences, Lookalike sizes tested, Advantage+ Audience tested |
+
+    **Key thresholds:**
+
+    | Metric | Pass | Warning | Fail |
+    |--------|------|---------|------|
+    | EMQ (Purchase) | ≥8.0 | 6.0–7.9 | \<6.0 |
+    | Dedup rate | ≥90% | 70–90% | \<70% |
+    | Creative formats | ≥3 | 2 | 1 |
+    | Learning Limited | \<30% | 30–50% | >50% |
+    | Budget per ad set | ≥5× CPA | 2–5× CPA | \<2× CPA |
+
+    **Advantage+ assessment:** If Advantage+ features are active, the audit checks ASC catalog connection, Advantage+ Audience vs. manual performance, Advantage+ Creative enhancements, and Advantage+ Placements.
+
+    **Special Ad Categories:** If ads are in restricted categories (housing, employment, credit, financial products), the audit verifies the category is declared, targeting restrictions are applied (no ZIP, age 18–65+ only, no Lookalike), and creative complies with category-specific policies.
+  </Accordion>
+
+  <Accordion title="/ads youtube — YouTube-specific analysis" icon="youtube">
+    **Invoke:** `/ads youtube`
+
+    **Output file:** `YOUTUBE-ADS-REPORT.md`
+
+    Focused analysis of YouTube video campaigns using data exported from Google Ads filtered to Video campaigns. Evaluates all active campaign types, creative quality, audience targeting strategy, and measurement setup.
+
+    | Category | Weight | What it checks |
+    |----------|--------|---------------|
+    | Creative Quality | 30% | Hook quality in first 5 seconds, production standards, subtitle/caption presence, creative volume (≥3 variations), format mix (6s + 15–60s) |
+    | Campaign Setup | 25% | Correct campaign types in use, bid strategy per type, frequency capping, Demand Gen asset diversity |
+    | Audience Targeting | 25% | Custom Intent, In-Market, Customer Match, Affinity, placement targeting, prospecting vs. retargeting separation |
+    | Measurement | 20% | Data-driven attribution, view-through conversion tracking, Brand Lift Study setup, cross-channel impact assessment |
+
+    **Campaign types evaluated:**
+
+    | Format | Length | Benchmark |
+    |--------|--------|-----------|
+    | Skippable in-stream | 12s min, 15–30s recommended | View rate ≥15%, skip rate 65–80% normal |
+    | Non-skippable in-stream | Up to 60s (expanded 2025) | CPM $6–15 |
+    | Bumper ads | Exactly 6s | VTR 90%+ |
+    | YouTube Shorts | Up to 60s, 9:16 | Native feel, sound-on |
+    | Demand Gen | Image + video carousel | CTR ≥0.5% |
+
+    **Attribution note:** YouTube is upper/mid-funnel. The audit flags over-reliance on last-click attribution and recommends data-driven attribution plus view-through conversion tracking to capture YouTube's contribution to assisted conversions.
+  </Accordion>
+
+  <Accordion title="/ads linkedin — 25 checks" icon="linkedin">
+    **Invoke:** `/ads linkedin`
+
+    **Output file:** `LINKEDIN-ADS-REPORT.md`
+
+    Deep analysis of LinkedIn Ads for B2B advertising. Covers technical setup, audience targeting precision, creative quality, Lead Gen Form optimization, and bidding strategy.
+
+    | Category | Weight | What it checks |
+    |----------|--------|---------------|
+    | Technical Setup | 25% | Insight Tag on all pages, Conversions API (launched 2025), full-funnel conversion events, revenue attribution |
+    | Audience Targeting | 25% | Job title precision (specific titles, not just functions), company size filtering, seniority level match, Matched Audiences, ABM company lists (up to 300,000), audience expansion intentionality, predictive audiences (replaced Lookalikes Feb 2024) |
+    | Creative Quality | 20% | Thought Leader Ads active with ≥30% budget (TLA CPC is $2.29–4.14 vs $13.23 for standard), ≥2 formats tested, video ads active, creative refresh every 4–6 weeks |
+    | Lead Gen & Performance | 15% | Form ≤5 fields (13% CVR benchmark), CRM sync in real-time, objective matches funnel stage, A/B testing active, message frequency ≤1 per 30–45 days |
+    | Bidding & Budget | 15% | Bid strategy (CPS for Messages, Max Delivery for Content), daily budget ≥$50 for Sponsored Content, CTR ≥0.44%, CPC within $5–7 avg, lead-to-opportunity tracking, 30-day click / 7-day view attribution |
+
+    **Key thresholds:**
+
+    | Metric | Pass | Warning | Fail |
+    |--------|------|---------|------|
+    | CTR (Sponsored Content) | ≥0.44% | 0.30–0.44% | \<0.30% |
+    | CPC (average) | ≤$7.00 | $7–10 | >$10.00 |
+    | Lead Gen CVR | ≥10% | 5–10% | \<5% |
+    | TLA budget share | ≥30% | 15–30% | \<15% |
+
+    **LinkedIn context:** In October 2025, LinkedIn renamed its hierarchy from Campaign Group → Campaign → Ad. The audit reflects the current naming. Predictive Audiences replaced Lookalikes in February 2024.
+  </Accordion>
+
+  <Accordion title="/ads tiktok — 25 checks" icon="tiktok">
+    **Invoke:** `/ads tiktok`
+
+    **Output file:** `TIKTOK-ADS-REPORT.md`
+
+    Deep analysis of TikTok Ads with emphasis on the platform's creative-first model. Unlike Google and Meta where targeting and bidding drive most of the performance delta, TikTok success depends primarily on creative quality — this is reflected in the scoring weights.
+
+    | Category | Weight | What it checks |
+    |----------|--------|---------------|
+    | Creative Quality | 30% | ≥6 creatives per ad group (Critical), all video 9:16 vertical 1080×1920 (Critical), native-looking content, hook in first 1–2 seconds, no declining creative active >7 days, Spark Ads tested (~3% CTR vs ~2% standard), caption SEO, trending audio, custom CTA, safe zone compliance (X:40–940, Y:150–1470) |
+    | Technical Setup | 25% | TikTok Pixel on all pages, Events API + ttclid passback (Critical — without ttclid, attribution breaks), standard events, advanced matching |
+    | Bidding & Budget | 20% | Bid strategy matches goal (Lowest Cost for volume, Cost Cap for efficiency), daily budget ≥50× target CPA per ad group, learning phase ≥50 conversions per 7 days |
+    | Structure & Settings | 15% | Separate prospecting vs. retargeting campaigns, Smart+ campaigns tested (42% adoption, 1.41–1.67 ROAS), Search Ads Toggle, placement review, dayparting |
+    | Performance | 10% | CTR ≥1.0% for in-feed, CPA within target (3× Kill Rule), video watch time ≥6 seconds |
+
+    **Key thresholds:**
+
+    | Metric | Pass | Warning | Fail |
+    |--------|------|---------|------|
+    | CTR (in-feed) | ≥1.0% | 0.5–1.0% | \<0.5% |
+    | Creatives per ad group | ≥6 | 3–5 | \<3 |
+    | Video watch time | ≥6s | 3–6s | \<3s |
+    | Daily budget | ≥50× CPA | 20–49× CPA | \<20× CPA |
+
+    **TikTok Shop:** For e-commerce accounts, the audit additionally checks product catalog sync, Video Shopping Ads, Shop tab configuration, and affiliate program setup. TikTok Shop CVR benchmark is >10%, significantly higher than standard landing pages.
+
+    **Market availability:** TikTok Ads are available in 11 countries (US, UK, ID, MY, PH, SG, TH, VN, JP, KR, BR). The audit notes if you are targeting markets outside this list.
+  </Accordion>
+
+  <Accordion title="/ads microsoft — 20 checks" icon="microsoft">
+    **Invoke:** `/ads microsoft`
+
+    **Output file:** `MICROSOFT-ADS-REPORT.md`
+
+    Deep analysis of Microsoft/Bing Ads with focus on Google import validation, Microsoft-exclusive features, and the CPC cost advantage. Most Microsoft accounts begin as Google Ads imports — the audit validates that the import was done correctly and that bids were adjusted for the Bing market.
+
+    | Category | Weight | What it checks |
+    |----------|--------|---------------|
+    | Technical Setup | 25% | UET tag on all pages, Enhanced Conversions, Google import validation (URLs, extensions, bids, conversion goals) |
+    | Syndication & Bidding | 20% | Search partner network review (exclude low performers), Audience Network enabled only intentionally, bids 20–35% lower than Google, Target New Customers for PMax (Beta 2026) |
+    | Campaign Structure | 20% | Structure mirrors Google or follows best practices, budget proportional to Bing volume (typically 20–30% of Google), LinkedIn profile targeting for B2B |
+    | Creative & Extensions | 20% | RSA ≥8 headlines + ≥3 descriptions, Multimedia Ads tested, copy optimized for Bing demographics (older, higher income, desktop-heavy), Action Extension, Filter Link Extension |
+    | Settings & Performance | 15% | Copilot chat placement enabled for PMax (73% CTR lift reported), native conversion goals, CPC 20–40% lower than Google, CVR comparable to Google |
+
+    **Key thresholds:**
+
+    | Metric | Pass | Warning | Fail |
+    |--------|------|---------|------|
+    | CTR (Search) | ≥2.83% | 1.5–2.83% | \<1.5% |
+    | CPC vs Google | 20–40% lower | 10–20% lower | Same or higher |
+    | CVR vs Google | Within 20% | 20–50% lower | >50% lower |
+
+    **Microsoft-exclusive features assessed:** Multimedia Ads (image-rich search ads), Action Extension (CTA button in ad), Filter Link Extension, LinkedIn Profile Targeting for B2B (unique to Microsoft), and Copilot Chat Placement with Copilot Checkout (launched Jan 2026).
+
+    **Bing audience context:** Microsoft Ads reach a distinct audience — older (35–65+ over-indexed), higher household income (top 25%), desktop-heavy (Edge/Bing as Windows default), and enterprise/corporate users. The audit checks whether ad copy and landing pages are calibrated for this audience.
+  </Accordion>
+
+  <Accordion title="/ads apple — 35 checks" icon="apple">
+    **Invoke:** `/ads apple`
+
+    Deep analysis of Apple Search Ads (ASA) for mobile app advertisers. Covers all four placement types (Search Results, Search Tab, Today Tab, Product Pages), campaign structure, bid health, Creative Sets, MMP attribution, and budget pacing.
+
+    | Category | Weight | What it checks |
+    |----------|--------|---------------|
+    | Campaign Structure | 25% | Brand, Competitor, and Category campaigns separated; Search Match isolated from Exact Match in separate ad groups; Search Terms Report reviewed for keyword promotion |
+    | Bid Health | 20% | CPT vs category benchmarks, TTR (>2.5% Search Results, >1.5% Search Tab), install CVR (50–65% brand, 20–40% category), CPA Goals auto-bidding readiness (>100 installs/month per campaign) |
+    | Creative Sets | 15% | Custom Product Pages created in App Store Connect, ≥3 CPP variants per campaign type, Creative Sets assigned to high-spend ad groups, preview video present |
+    | Attribution & MMP | 15% | MMP (AppsFlyer, Adjust, Branch, Singular) integrated via SKAdNetwork + ATT, in-app events sent back to ASA, SKAdNetwork conversion values configured, ATT opt-in rate monitored |
+    | Budget Pacing | 10% | Daily cap set at campaign level, actual spend vs. cap ratio, budget split across placements aligned with performance |
+    | TAP Coverage | 10% | All four placements evaluated: Search Results (must be active), Search Tab (for scale), Today Tab (only if >$3k/month + brand goal), Product Pages (competitor conquesting) |
+    | Goal KPI Assessment | 5% | Actual CPI vs. target CPI from MMP, CPI trend over 30 days, ROAS positive within attribution window |
+
+    **Benchmark ranges by app category:**
+
+    | Category | Avg CPT | Avg TTR | Install CVR | Target CPI |
+    |----------|---------|---------|-------------|------------|
+    | Games | $0.50–1.00 | 3–5% | 55–70% | $1.00–3.00 |
+    | Health & Fitness | $1.50–3.00 | 2–4% | 45–60% | $3.00–8.00 |
+    | Finance | $2.00–5.00 | 1.5–3% | 40–55% | $5.00–15.00 |
+    | Productivity | $1.00–2.50 | 2–3.5% | 50–65% | $2.00–5.00 |
+    | Education | $1.00–2.00 | 2–4% | 50–65% | $2.00–6.00 |
+
+    Tier 1 markets (US, UK, AU, CA, JP) see CPT 2–3× above global average but also the highest LTV.
+  </Accordion>
+</AccordionGroup>
+
+## Functional audit commands
+
+These three commands run targeted audits for domains that cut across all platforms.
+
+<Columns cols={3}>
+  <Card title="/ads creative" icon="image" href="/commands/platform-audits">
+    Cross-platform creative quality audit. Evaluates format diversity, creative fatigue (CTR declining >20% over 14 days), safe zone compliance, Spark Ads adoption, and native content quality. Covers Google, Meta, LinkedIn, TikTok, and Microsoft. Outputs `CREATIVE-AUDIT-REPORT.md`.
+  </Card>
+  <Card title="/ads landing" icon="globe" href="/commands/platform-audits">
+    Landing page quality assessment for ad campaigns. Evaluates message match, page speed (LCP \<2.5s), mobile experience (75%+ of ad clicks are mobile), trust signals, form length impact on CVR, UTM parameter handling, and click ID preservation (gclid, fbclid, ttclid, msclkid). Outputs `LANDING-PAGE-REPORT.md`.
+  </Card>
+  <Card title="/ads budget" icon="wallet" href="/commands/platform-audits">
+    Budget allocation and bidding strategy review. Applies the 70/20/10 framework, 3× Kill Rule (pause anything with CPA >3× target), and 20% scaling rule. Produces a kill list, scale list, bidding recommendations per platform, and MER (Marketing Efficiency Ratio) analysis. Outputs `BUDGET-STRATEGY-REPORT.md`.
+  </Card>
+</Columns>
+
+<Info>
+  All platform commands and functional audit commands ask for the same four context questions (industry, spend, goal, platforms) before proceeding. See the [providing context guide](/commands/audit) for how to supply this information upfront to save time.
+</Info>

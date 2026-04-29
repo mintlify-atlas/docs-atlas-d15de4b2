@@ -1,0 +1,94 @@
+---
+title: "Quality gates and audit enforcement rules"
+description: "Hard rules Claude Ads enforces on every audit: the Broad Match restriction, 3x Kill Rule, budget sufficiency thresholds, and compliance checks for regulated industries."
+---
+
+Quality gates are non-negotiable rules that Claude Ads enforces during every audit, regardless of what the data otherwise suggests. Unlike recommendations — which are weighted, prioritized, and context-sensitive — quality gates cannot be overridden, softened, or omitted. If your account violates a gate, Claude Ads will flag it as a **Critical** issue requiring immediate action. These rules exist because the cost of violating them (wasted budget, policy suspension, data loss, legal exposure) is consistently higher than any short-term gain from ignoring them.
+
+## Core quality gates
+
+### 1. Never recommend Broad Match without Smart Bidding (Google)
+
+Broad Match keywords in Google Ads expand your reach dramatically — they match search queries that may only loosely relate to your keyword. Without a Smart Bidding strategy (Target CPA, Target ROAS, Maximize Conversions, or Maximize Conversion Value), Google's auction system has no conversion signal to constrain that expansion. The result is typically a flood of irrelevant traffic at high cost.
+
+Claude Ads will never suggest adding or keeping Broad Match keywords in a campaign that uses manual bidding, Enhanced CPC without a conversion target, or any non-Smart Bidding strategy. If Broad Match is already present, it will be flagged as a Critical issue until Smart Bidding is confirmed active.
+
+<Warning>
+  The Google Ads Recommendations tab frequently suggests "Add broad match" and "Switch to broad match." These are among the recommendations Claude Ads advises you to reject by default. See the compliance reference for the full list of recommendations to decline.
+</Warning>
+
+### 2. The 3x Kill Rule
+
+Any ad group or campaign with a CPA exceeding 3× your target CPA is flagged for immediate pause. The math is straightforward: if you're willing to pay $50 per conversion, and an ad group is delivering conversions at $160+, you are spending more than three times the acceptable amount per result. Even if the ad group has volume, it is actively destroying return on ad spend.
+
+**Example:** Target CPA = $40. An ad group with CPA = $125 is at 3.1× target. Flag for pause.
+
+This rule applies even if the ad group has high impression share, strong Quality Scores, or is in a "learning phase." The learning phase protection gate (below) covers a narrow exception, but no amount of learning justifies indefinite spend at 3× target.
+
+### 3. Budget sufficiency thresholds
+
+Smart Bidding algorithms need enough daily conversions to optimize effectively. If a budget is too small relative to your CPA, the algorithm can't gather the signal it needs and will underperform.
+
+| Platform | Minimum budget per ad set / ad group |
+|----------|--------------------------------------|
+| Meta | ≥5× CPA per ad set per day |
+| TikTok | ≥50× CPA per ad group (campaign budget) |
+
+**Why these numbers differ:** Meta's algorithm is more data-efficient and can optimize with less spend. TikTok's algorithm requires substantially more signal — the 50× threshold reflects the platform's recommendation and typical cost structure for video-first campaigns.
+
+If your budget is below these thresholds, Smart Bidding will be flagged as ineffective and the audit will recommend either increasing the budget or consolidating ad sets to concentrate spend.
+
+### 4. Learning phase protection
+
+When Meta, Google, or TikTok campaigns enter an active learning phase, the algorithm is recalibrating its delivery model. Making changes during this period — adjusting budgets, editing audience targeting, modifying creative, or changing bid strategies — resets the learning clock and can cause performance to deteriorate further.
+
+Claude Ads will never recommend changes to campaigns in active learning. If an audit identifies issues in a learning-phase campaign, those findings are noted but deferred. The recommendation will be to wait for the learning phase to complete before making edits.
+
+<Note>
+  On Meta, the learning phase typically ends after 50 optimization events per ad set. Google's Smart Bidding learning phase is generally 7–14 days. TikTok's Smart+ campaigns have a similar window.
+</Note>
+
+### 5. Special Ad Category compliance
+
+Campaigns in housing, employment, credit, or financial products are legally required to declare a Special Ad Category on Meta. Failure to do so can result in ad disapproval, account restriction, or legal liability. Claude Ads automatically checks for Special Ad Category signals (product feeds, conversion events, landing page content, targeting patterns) and verifies that the category is declared.
+
+This check covers:
+
+- **Housing**: Real estate listings, rental platforms, mortgage products
+- **Employment**: Job boards, recruiting tools, staffing agencies
+- **Credit**: Credit cards, loans, buy-now-pay-later products
+- **Financial Products**: Expanded by Meta as of January 2025 to cover a broader range of financial services
+
+When a Special Ad Category is required, targeting restrictions apply: age must be set to 18–65+, ZIP code targeting is prohibited, and Lookalike Audiences cannot be used.
+
+### 6. No silent video on TikTok
+
+TikTok is a sound-on platform. The default state for users is audio playing, not muted. Ads without audio — or ads where audio was added as an afterthought — perform significantly worse and violate TikTok's own creative best practices. Claude Ads flags any TikTok ad creative where audio is absent or where the video was clearly designed for a silent-by-default environment (e.g., text-heavy static repurposed from Meta).
+
+<Tip>
+  If you're repurposing Meta video ads for TikTok, always re-edit them to be sound-first. Add a voiceover, music, or sound effects, and redesign the text overlays for TikTok's safe zone dimensions.
+</Tip>
+
+### 7. Attribution window defaults
+
+Attribution mismatches between platforms and your CRM are a common source of inflated or deflated conversion reporting. Claude Ads enforces platform-appropriate attribution defaults:
+
+| Platform | Default attribution window |
+|----------|---------------------------|
+| Meta | 7-day click / 1-day view |
+| Google | Data-driven attribution (DDA) |
+
+If your Meta campaigns are using a 1-day click window, you may be undercounting conversions and making under-investment decisions. If they're using a 28-day click window, you may be double-counting and overspending. Deviations from these defaults are flagged with an explanation of the likely impact.
+
+## Negative keyword rules
+
+Negative keywords in Google Ads follow their own enforcement rules:
+
+- Default match type for negative keywords is **Exact Match** `[keyword]` — never Broad Match negative unless there is a specific, documented reason. Broad Match negatives block too aggressively and can suppress relevant traffic.
+- Negative keyword lists must be sourced from the **actual Search Terms Report**, not invented from intuition or generic lists.
+- Keywords should be grouped into **themed lists** (e.g., "competitor brand terms," "irrelevant job titles," "informational queries") so they're reusable and auditable.
+- Claude Ads will never suggest Broad Match negative keywords without explicit justification and confirmation.
+
+## Scope of enforcement
+
+These gates apply consistently across all audit types — `/ads audit`, `/ads google`, `/ads meta`, `/ads tiktok`, `/ads linkedin`, `/ads microsoft`, and `/ads apple`. They are not platform-specific filters; they are universal rules that run on every analysis regardless of which command triggered it.

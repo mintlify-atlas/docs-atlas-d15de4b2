@@ -1,0 +1,83 @@
+---
+title: "Understanding your Ads Health Score"
+description: "The Ads Health Score is a weighted 0–100 rating of your paid advertising accounts. Learn how scores are calculated, what A–F grades mean, and how to improve them."
+---
+
+The Ads Health Score gives you a single number that reflects the overall condition of your paid advertising accounts. Rather than averaging checks equally, the score uses weighted categories and severity multipliers so that broken conversion tracking — the single highest-impact failure mode — counts more than a missing ad extension. When auditing multiple platforms, each platform score is weighted by its share of your total budget to produce a cross-platform aggregate.
+
+## Score formula
+
+For multi-platform audits, individual platform scores are combined into a single aggregate using budget share as the weighting factor:
+
+```text
+Aggregate = Sum(Platform_Score × Platform_Budget_Share)
+```
+
+For example, if you spend 40% on Google (score 82), 35% on Meta (score 71), and 25% on LinkedIn (score 90):
+
+```text
+(82 × 0.40) + (71 × 0.35) + (90 × 0.25) = 32.8 + 24.85 + 22.5 = 80.15 → Grade B
+```
+
+## Grade thresholds
+
+| Grade | Score | What it means |
+|-------|-------|---------------|
+| A | 90–100 | Minor optimizations only |
+| B | 75–89 | Some improvement opportunities |
+| C | 60–74 | Notable issues need attention |
+| D | 40–59 | Significant problems present |
+| F | &lt;40 | Urgent intervention required |
+
+<Note>
+Grade bands are intentionally wider than academic-style scoring. A score of 75 or above represents a genuinely well-managed account — most real-world accounts score in the C–D range.
+</Note>
+
+## Priority levels
+
+Every finding is assigned a priority level that determines how urgently it needs to be addressed.
+
+| Priority | Definition | Target remediation |
+|----------|------------|-------------------|
+| Critical | Revenue or data loss risk | Immediately |
+| High | Significant performance drag | Within 7 days |
+| Medium | Optimization opportunity | Within 30 days |
+| Low | Best practice, minor impact | Backlog |
+
+Priority levels also determine severity multipliers in the scoring algorithm: Critical failures carry a 5× multiplier, High a 3× multiplier, Medium 1.5×, and Low 0.5×. This means a single Critical failure (such as broken conversion tracking) can drop your score substantially on its own.
+
+## Google Ads category weights
+
+Each platform scores categories independently. For Google Ads, the weights reflect the outsized importance of conversion tracking infrastructure — without accurate conversion data, every downstream optimization decision is unreliable.
+
+| Category | Weight | Why it matters |
+|----------|--------|----------------|
+| Conversion Tracking | 25% | Foundation for all optimization; Enhanced Conversions + Consent Mode |
+| Wasted Spend / Negatives | 20% | Direct money leak via irrelevant search terms |
+| Account Structure | 15% | Campaign organization, brand/non-brand separation |
+| Keywords & Quality Score | 15% | Quality Score directly impacts CPC; target average ≥7 |
+| Ads & Assets | 15% | RSA strength, PMax asset completeness, extensions |
+| Settings & Targeting | 10% | Location, network, audiences, landing pages |
+
+## Score output format
+
+When Claude Ads displays a Google Ads Health Score, it uses a progress-bar format to show per-category breakdowns at a glance:
+
+```text
+Google Ads Health Score: 78/100 (Grade: B)
+
+Conversion Tracking: 85/100  █████████░  (25%)
+Wasted Spend:        90/100  ██████████  (20%)
+Account Structure:   72/100  ███████░░░  (15%)
+Keywords:            65/100  ██████░░░░  (15%)
+Ads:                 80/100  ████████░░  (15%)
+Settings:            70/100  ███████░░░  (10%)
+```
+
+## Budget-calibrated scoring
+
+<Tip>
+Always tell Claude your monthly spend before running an audit. A `$500/month` account and a `$50,000/month` account face fundamentally different problems — Smart Bidding requires at least 15 conversions per month to function, which is unrealistic at low budgets, and some structural best practices only apply once you have enough volume to act on the data.
+</Tip>
+
+Scores are calibrated to be meaningful at your actual budget level. Recommendations that would be Critical for a large account (such as switching to a target CPA bidding strategy) may be downgraded to Medium or Low for accounts that haven't yet accumulated enough conversion history for the strategy to work.

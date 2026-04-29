@@ -1,0 +1,135 @@
+---
+title: "Frequently asked questions about Claude Ads"
+description: "Answers to common questions about how Claude Ads works, what data it needs, platform support, and what it can and cannot do for your ad campaigns."
+---
+
+Claude Ads is an audit and strategy tool for paid advertising. It analyzes data you provide, applies 225+ checks across seven platforms, and generates prioritized recommendations — but it operates entirely within Claude Code and does not connect to any ad platform on your behalf. The questions below cover the most common points of confusion about what Claude Ads does, what it needs, and how to get the most out of it.
+
+<AccordionGroup>
+
+  <Accordion title="Can Claude Ads log into my ad manager automatically?">
+    No. Claude Ads analyzes data you provide: exports, screenshots, or metrics pasted directly into the conversation. It does not connect to Google Ads, Meta Ads Manager, or any other platform automatically.
+
+    For Google Ads specifically, you can install the [Google Ads MCP](https://github.com/googleads/google-ads-mcp) alongside Claude Ads. This is a separate MCP server that connects Claude directly to your Google Ads account via the official API, removing the need for manual exports. For all other platforms, manual data export is currently required.
+  </Accordion>
+
+  <Accordion title="Does it use real account data or generic benchmarks?">
+    Benchmarks are based on industry research — primarily WordStream and Triple Whale data covering 16,000+ campaigns — representing averages across industries, spend levels, and account maturities. They are starting points, not ground truth for your account.
+
+    For the most accurate comparisons, always provide your industry and monthly spend when running an audit. A $500/month local service account and a $50,000/month SaaS account are benchmarked differently. Without context, Claude Ads falls back to generic averages that may not reflect your situation.
+
+    <Tip>
+      Provide context upfront: "I spend $3k/month on Google Ads for a B2B SaaS product targeting mid-market companies in the US." This single sentence improves recommendation relevance significantly.
+    </Tip>
+  </Accordion>
+
+  <Accordion title="Is ad posting or campaign creation still manual?">
+    Yes. Claude Ads is an audit and strategy tool. It identifies issues, recommends fixes, and builds campaign plans — but creating, editing, or posting ads remains a manual step in your ad platform.
+
+    Claude Ads can produce detailed campaign briefs (`/ads create`), copy decks with platform-specific character counts, and AI-generated image assets (`/ads generate`). But applying those outputs to your live account requires you to log in and make the changes yourself.
+  </Accordion>
+
+  <Accordion title="Why do some recommendations seem off for my account size?">
+    Benchmarks and best practices differ significantly by spend level. Smart Bidding on Google, for example, requires at least 15 conversions per month to optimize effectively — a recommendation to "switch to Target CPA" is irrelevant for an account generating 3 conversions a month. Similarly, Meta's learning phase thresholds and TikTok's 50× CPA budget rule mean that strategies viable at $10k/month may be impractical at $500/month.
+
+    Always tell Claude your budget upfront. If recommendations still seem off, check that you provided your monthly spend per platform — not just a total budget.
+  </Accordion>
+
+  <Accordion title="Does it support [platform] ads?">
+    Currently supported platforms:
+
+    - Google Ads (Search, PMax, Display, YouTube, Demand Gen)
+    - Meta Ads (Facebook, Instagram, Advantage+ Shopping)
+    - YouTube Ads (Skippable, Non-Skippable, Bumper, In-Feed, Shorts)
+    - LinkedIn Ads (Single Image, Video, Document, Message, Conversation, Thought Leader)
+    - TikTok Ads (In-Feed, Spark Ads, Smart+, TikTok Shop, TopView)
+    - Microsoft Ads (Search, Multimedia, Copilot placements, MSAN)
+    - Apple Search Ads (Search Results, Search tab, Today tab, Product Pages)
+
+    Pinterest and additional platforms are on the roadmap. If you need a platform not listed here, `/ads plan` and `/ads budget` can still provide strategic guidance using general cross-platform principles.
+  </Accordion>
+
+  <Accordion title="What is the Ads Health Score and how is it calculated?">
+    The Ads Health Score is a weighted aggregate score from 0 to 100 that summarizes the overall health of your ad accounts. Each audit check is assigned a severity weight (Critical, High, Medium, or Low), and failing checks reduce your score proportionally.
+
+    When running a full audit across multiple platforms, each platform's score is weighted by its share of your total ad spend:
+
+    ```
+    Aggregate Score = Sum(Platform Score × Platform Budget Share)
+    ```
+
+    | Grade | Score | Meaning |
+    |-------|-------|---------|
+    | A | 90–100 | Minor optimizations only |
+    | B | 75–89 | Some improvement opportunities |
+    | C | 60–74 | Notable issues need attention |
+    | D | 40–59 | Significant problems present |
+    | F | &lt;40 | Urgent intervention required |
+
+    For a detailed breakdown of the scoring algorithm, see the `references/scoring-system.md` file installed with Claude Ads.
+  </Accordion>
+
+  <Accordion title="How long does a full audit take?">
+    A full `/ads audit` typically completes in 2–5 minutes, depending on the amount of data you provide and which platforms are active. The speed comes from parallel subagent execution — all 6 audit agents (Google, Meta, Creative, Tracking, Budget, Compliance) run simultaneously rather than sequentially.
+
+    Single-platform audits like `/ads google` or `/ads meta` are faster, usually completing in under 2 minutes.
+
+    <Note>
+      Audit speed depends on data volume. Providing a 30-day export with full account data will produce a more thorough audit than a summary screenshot, but may take slightly longer to process.
+    </Note>
+  </Accordion>
+
+  <Accordion title="What exports do I need to run an audit?">
+    The exact exports depend on which platforms you're auditing. In general, you need:
+
+    **Google Ads:** Campaign performance report, search terms report, ad copy report, extensions report, conversion actions list (last 30 days recommended).
+
+    **Meta Ads:** Campaign performance export from Ads Manager, ad set delivery report, creative performance, and Event Match Quality scores from Events Manager.
+
+    **LinkedIn:** Campaign performance export and lead gen form performance from Campaign Manager.
+
+    **TikTok:** Campaign and ad group performance export from TikTok Ads Manager.
+
+    **Microsoft Ads:** Campaign performance report and import history.
+
+    **Apple Search Ads:** Campaign and keyword performance export, plus MMP data for post-install metrics.
+
+    Screenshots or pasted metrics also work if full exports aren't available — Claude Ads will analyze what you provide and note where data gaps limit the audit coverage.
+  </Accordion>
+
+  <Accordion title="Can I run audits for multiple clients?">
+    Yes. Claude Ads includes an `agency` business type in `/ads plan`, which provides a multi-client management framework with white-label reporting structure.
+
+    For client-by-client audits, run each audit in a separate Claude Code session with that client's data. Each session is independent, so there's no risk of one client's data influencing another client's recommendations.
+
+    <Tip>
+      Use `/ads plan agency` to generate a reporting framework and intake template you can reuse across clients. It includes platform mix recommendations, KPI structures, and a budget allocation matrix.
+    </Tip>
+  </Accordion>
+
+  <Accordion title="Does Claude Ads work without Python or Playwright installed?">
+    Yes. Python and Playwright are entirely optional. All audit, strategy, and planning commands work without them.
+
+    Python with Playwright is only required for **live landing page analysis** — the capability that lets Claude Ads fetch and analyze your actual landing pages in real time rather than relying on screenshots you provide. If Python is not installed, `/ads landing` will ask you to provide landing page screenshots or pasted content instead, and will analyze those as a fallback.
+
+    Everything else — `/ads audit`, `/ads google`, `/ads meta`, `/ads plan`, `/ads creative`, `/ads budget`, and all other commands — runs purely within Claude Code with no external dependencies.
+  </Accordion>
+
+</AccordionGroup>
+
+## Related pages
+
+<Columns cols={2}>
+  <Card title="Architecture overview" icon="sitemap" href="/reference/architecture">
+    How Claude Ads is structured: the 3-layer architecture, 17 sub-skills, 10 agents, and 23 reference files.
+  </Card>
+  <Card title="Quality gates" icon="shield-check" href="/reference/quality-gates">
+    Hard rules enforced on every audit: Broad Match restrictions, the 3x Kill Rule, budget thresholds, and compliance checks.
+  </Card>
+  <Card title="Platform coverage" icon="chart-bar" href="/reference/platform-coverage">
+    Full breakdown of check counts, scoring weights, and pass/fail thresholds for all 7 platforms.
+  </Card>
+  <Card title="Commands reference" icon="terminal" href="/commands/audit">
+    Complete list of all `/ads` commands with arguments and output descriptions.
+  </Card>
+</Columns>

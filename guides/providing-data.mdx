@@ -1,0 +1,141 @@
+---
+title: "How to provide ad data to Claude Ads"
+description: "Claude Ads analyzes data you provide — exports, screenshots, or pasted metrics. Learn how to export account data from each platform for the most accurate results."
+---
+
+Claude Ads works with data you provide — it does not connect to any ad platform automatically. Before running an audit, you export your account data from each platform's dashboard and share it by pasting, uploading a CSV, or attaching a screenshot. The quality and completeness of that data directly determines how accurate and specific the recommendations will be. Generic input produces generic output; detailed input produces a precise, prioritized action plan.
+
+## Context intake: what Claude Ads asks first
+
+Before any audit or analysis begins, Claude Ads asks four questions in a single message. Providing clear answers here is the most important step in the entire workflow.
+
+<Steps>
+  <Step title="Industry / business type">
+    Which category best describes your business: SaaS, e-commerce, local service, B2B enterprise, info products, mobile app, real estate, healthcare, finance, agency, or other. This selects the correct industry-specific benchmarks and calibrates what a "good" result looks like for your business model.
+  </Step>
+  <Step title="Monthly ad spend">
+    Your total monthly budget and a per-platform breakdown (approximate figures are fine). Severity scoring is calibrated to account size — a $500/month account has different priorities than a $50k/month account. Smart Bidding on Google, for example, requires at least 15 conversions per month to function; recommending it to a small account is wrong without knowing the spend level.
+  </Step>
+  <Step title="Primary goal">
+    Sales/revenue, leads/demos, app installs, phone calls, or brand awareness. This determines which conversion events to evaluate and which benchmarks to compare against.
+  </Step>
+  <Step title="Active platforms">
+    Which platforms you are currently advertising on. This controls which sub-skills are invoked and prevents false negatives (flagging the absence of TikTok Ads for a business that has no reason to be on TikTok).
+  </Step>
+</Steps>
+
+<Tip>
+  Front-load your context in the opening message rather than waiting to be asked. A message like `"I spend $2k/month on Google Ads for a local plumbing business"` gives Claude Ads everything it needs to select the right benchmarks immediately, without a back-and-forth.
+</Tip>
+
+## Platform export guides
+
+Provide at least 30 days of data. Shorter windows produce unreliable averages; 60–90 days is better for accounts with lower conversion volume.
+
+<AccordionGroup>
+  <Accordion title="Google Ads">
+    **What to export**
+
+    Google Ads benefits from three separate exports for a complete audit:
+
+    1. **Campaign/ad group performance report** — columns: campaign, ad group, impressions, clicks, CTR, avg. CPC, conversions, cost/conversion, conversion rate, cost. Date range: last 30–90 days.
+    2. **Search Terms Report** — the single most important export for waste detection. Go to Keywords → Search terms, select your date range, and download as CSV. This reveals what queries are actually triggering your ads and where negative keywords are needed.
+    3. **Change History export** — Recommendations → Change history. This shows every bid change, budget change, and structural edit, which helps identify when performance shifts occurred.
+
+    **How to share:** paste the CSV contents directly into the chat, or upload the file. Screenshots of the dashboard work for a quick overview but do not allow row-level analysis.
+
+    <Note>
+      If you have the Google Ads MCP server configured, Claude Ads can pull all of this automatically via the API. See [Connect Google Ads API via MCP](/guides/live-data-integration) for setup instructions.
+    </Note>
+  </Accordion>
+
+  <Accordion title="Meta Ads (Facebook / Instagram)">
+    **What to export**
+
+    From Ads Manager, go to Reports → Create report or use the Columns selector:
+
+    - **Ad set level**: delivery, budget, spend, CPM, CTR, CPC, results, cost per result, frequency, reach
+    - **Ad level**: same columns, plus creative preview (screenshot is fine here)
+    - **Pixel events**: from Events Manager, export your event summary showing event counts, match quality, and EMQ score
+
+    **Recommended time range:** last 30 days minimum; last 90 days if available.
+
+    **How to share:** paste the exported table or upload the CSV. For the Pixel health check, a screenshot of Events Manager → Event Overview is sufficient.
+  </Accordion>
+
+  <Accordion title="LinkedIn Ads">
+    **What to export**
+
+    From Campaign Manager → Performance → Export:
+
+    - Campaign performance: impressions, clicks, CTR, avg. CPC, leads, CPL, spend
+    - Ad performance: same columns at the creative level
+    - If using Lead Gen Forms: form opens, form submissions, completion rate
+
+    **Recommended time range:** last 30–60 days (LinkedIn campaigns often have lower volume, so more history helps).
+
+    **How to share:** upload the CSV or paste the data table.
+  </Accordion>
+
+  <Accordion title="TikTok Ads">
+    **What to export**
+
+    From TikTok Ads Manager → Reporting:
+
+    - Campaign/ad group/ad level: impressions, clicks, CTR, CPC, conversions, CPA, spend, video views, video completion rate
+    - Pixel events: from Assets → Events, check event health and match rate
+
+    **Recommended time range:** last 30 days. TikTok creative fatigue is fast (5–7 days per ad); a longer window helps spot rotation gaps.
+
+    **How to share:** export CSV or paste the table. Screenshots of the creative performance view are helpful for fatigue analysis.
+  </Accordion>
+
+  <Accordion title="Microsoft Ads (Bing)">
+    **What to export**
+
+    From Microsoft Advertising → Reports:
+
+    - Campaign/ad group performance: same columns as Google
+    - Search terms report: same as Google — this is critical for import validation
+    - If you imported from Google: export both accounts for a side-by-side comparison
+
+    **Recommended time range:** last 30–90 days.
+
+    **How to share:** paste or upload CSV.
+  </Accordion>
+
+  <Accordion title="Apple Search Ads">
+    **What to export**
+
+    From Apple Search Ads → Reports:
+
+    - Campaign summary: impressions, taps, installs, TTR (tap-through rate), CPA, spend
+    - Ad group breakdown: keyword bids, match types, CPT (cost per tap)
+    - Creative Sets performance (if using custom product pages)
+
+    **Recommended time range:** last 30 days.
+
+    **How to share:** export CSV or paste the summary table.
+  </Accordion>
+</AccordionGroup>
+
+## Best practices for a productive audit session
+
+<CardGroup cols={2}>
+  <Card title="Include account context" icon="circle-info" href="/guides/health-score">
+    State your industry, monthly spend, and primary goal in your first message. This single step has the most impact on recommendation quality.
+  </Card>
+  <Card title="Share the Search Terms Report" icon="magnifying-glass" href="/guides/providing-data">
+    For Google Ads, the Search Terms Report is the highest-value export. Without it, wasted spend analysis is limited to structural checks only.
+  </Card>
+  <Card title="Use 30+ days of data" icon="calendar" href="/guides/providing-data">
+    Shorter windows produce averages skewed by outlier days. 60–90 days is preferable for accounts with fewer than 30 conversions per month.
+  </Card>
+  <Card title="Include all active platforms" icon="layer-group" href="/guides/providing-data">
+    The full multi-platform audit (`/ads audit`) calculates a cross-platform Health Score weighted by budget share. Missing platform data skews the aggregate score.
+  </Card>
+</CardGroup>
+
+## A note on benchmarks
+
+The benchmarks Claude Ads uses are based on industry research from WordStream/LocaliQ (16,000+ campaigns) and Triple Whale (2025 e-commerce data), among other sources. They represent averages across those datasets — your results will naturally differ based on your specific industry vertical, budget level, account maturity, and geographic market. A healthcare account paying $40+ CPC on Google is not underperforming; that is the industry norm. Always tell Claude your industry and spend level so comparisons are drawn against the right reference group.

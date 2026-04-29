@@ -1,0 +1,93 @@
+---
+title: "Connect Google Ads API with MCP"
+description: "Use the Google Ads MCP server alongside Claude Ads for direct API access to your Google Ads account, eliminating manual CSV exports for Google campaigns."
+---
+
+By default, Claude Ads works with data you provide manually — CSV exports, screenshots, or metrics pasted from your ad platform dashboards. This is intentional: it keeps the tool platform-agnostic and avoids requiring API credentials for a quick audit. For Google Ads specifically, there is an optional upgrade: the Google Ads MCP server connects Claude directly to your account via the Google Ads API, eliminating the export step and enabling queries against live data. This page covers what changes with MCP, how to set it up, and what to do if you don't use it.
+
+## What changes with MCP
+
+Without MCP, you export reports from Google Ads and share them with Claude. With MCP, Claude can query your account directly using GAQL (Google Ads Query Language) and pull data on demand.
+
+Specifically, when the Google Ads MCP server is configured, Claude Ads can:
+
+- Pull the Search Terms Report automatically for wasted spend analysis
+- Query keyword performance data including Quality Scores, CTR, and CPC
+- Retrieve conversion actions and their attribution settings
+- Read campaign and ad group structure directly from the account
+
+This means you can run `/ads google` without preparing any exports first.
+
+## Setup
+
+<Steps>
+  <Step title="Install the Google Ads MCP server">
+    Clone or install the MCP server from the official repository:
+
+    ```bash
+    git clone https://github.com/googleads/google-ads-mcp
+    cd google-ads-mcp
+    ```
+
+    Follow the README in that repository for authentication setup (OAuth2 credentials and developer token). You will need a Google Ads developer token and OAuth2 client credentials from the Google Cloud Console.
+  </Step>
+
+  <Step title="Configure MCP in Claude Code">
+    Add the server to your `.mcp.json` file in your project root, or configure it in your Claude Code MCP settings:
+
+    ```json
+    {
+      "mcpServers": {
+        "google-ads": {
+          "command": "node",
+          "args": ["/path/to/google-ads-mcp/index.js"],
+          "env": {
+            "GOOGLE_ADS_DEVELOPER_TOKEN": "your-developer-token",
+            "GOOGLE_ADS_CLIENT_ID": "your-client-id",
+            "GOOGLE_ADS_CLIENT_SECRET": "your-client-secret",
+            "GOOGLE_ADS_REFRESH_TOKEN": "your-refresh-token"
+          }
+        }
+      }
+    }
+    ```
+  </Step>
+
+  <Step title="Set your Customer ID">
+    Claude Ads needs to know which account to query. The Customer ID (a 10-digit number formatted as `123-456-7890`) can be provided in three ways:
+
+    - Add it to `CLAUDE.md` under an `Accounts > Google Ads` section — Claude Ads reads this automatically
+    - Tell Claude directly when you run an audit: "My Google Ads Customer ID is 123-456-7890"
+    - Claude will ask you for it if neither of the above is set
+
+    ```markdown
+    ## Accounts
+
+    ### Google Ads
+    Customer ID: 123-456-7890
+    ```
+  </Step>
+</Steps>
+
+## Available MCP tools
+
+Once configured, the Google Ads MCP server exposes two tools that Claude Ads uses during analysis:
+
+| Tool | What it does |
+|------|--------------|
+| `search` | Executes GAQL queries against your account to retrieve keywords, search terms, campaigns, conversion actions, and any other account data |
+| `list_accessible_customers` | Lists all Google Ads accounts accessible with your credentials, useful for identifying the correct Customer ID in a manager account setup |
+
+## Fallback behavior
+
+<Info>
+MCP integration is entirely optional. If the Google Ads MCP server is not configured, Claude Ads automatically falls back to the manual data export workflow — it will ask you to provide exports when you run `/ads google` or `/ads audit`. No configuration is required to use Claude Ads without MCP.
+</Info>
+
+## Limitations
+
+<Note>
+MCP integration is currently available for Google Ads only. Meta, LinkedIn, TikTok, Microsoft Ads, and Apple Search Ads do not have MCP servers and require manual data exports. This is a platform availability limitation, not a Claude Ads limitation.
+</Note>
+
+For manual export instructions for all supported platforms, see [Providing data for audits](/guides/providing-data).

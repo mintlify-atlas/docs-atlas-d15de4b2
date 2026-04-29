@@ -1,0 +1,157 @@
+---
+title: "Industry ad planning templates and auto-detection"
+description: "Claude Ads includes 11 pre-built industry templates covering platform mix, KPIs, and campaign architecture for SaaS, e-commerce, healthcare, finance, and more verticals."
+---
+
+When you run `/ads plan`, Claude Ads doesn't start from a blank slate — it loads a pre-built template matched to your business type. Each template encodes the platform mix that typically performs for that industry, the KPIs that matter, the campaign architecture, and any compliance requirements you need to know before spending money. This page explains how templates are selected, what each one covers, and which industries have additional compliance checks.
+
+## How to use
+
+Run the planning command with your business type as an argument:
+
+```bash
+/ads plan saas
+/ads plan ecommerce
+/ads plan healthcare
+```
+
+For a full list of supported types and what each command produces, see [Strategic ad planning](/commands/planning).
+
+## Auto-detection
+
+If you run `/ads plan` without specifying a type — or if you provide account data before planning — Claude Ads attempts to detect your business type from signals in your account. Detection uses the following heuristics:
+
+| Signal | Detected type |
+|--------|---------------|
+| `trial_start` or `demo_request` conversion events, pricing page targeting | SaaS |
+| `purchase` events, product catalog or feed, Shopping or PMax campaigns | E-commerce |
+| Call extensions, location targeting, store visit or directions events | Local service |
+| LinkedIn Ads active, ABM lists, high CPA tolerance (&gt;$50), long sales cycle | B2B enterprise |
+| Webinar or course funnels, lead gen forms, low-ticket offers | Info products |
+| App install campaigns, in-app events, deep linking | Mobile app |
+| Listing feeds, property-specific landing pages, geo-heavy targeting | Real estate |
+| HIPAA compliance flags, healthcare-specific ad policy signals | Healthcare |
+| Special Ad Categories declared, financial product compliance | Finance |
+| Multiple client accounts, white-label reporting | Agency |
+
+When detection is confident, Claude Ads proceeds with the matched template. When signals are ambiguous, it asks you to confirm before loading benchmarks and recommendations.
+
+## Templates by business type
+
+<AccordionGroup>
+  <Accordion title="SaaS" icon="cloud">
+    **Primary platforms:** Google Search, LinkedIn
+
+    **Focus:** Trial starts and demo requests, not direct purchases. Attribution windows are longer than e-commerce (30–90 day click windows are common). Campaigns are typically segmented by funnel stage: awareness for cold audiences, mid-funnel for solution-aware prospects, and retargeting for trial or demo page visitors.
+
+    **Key KPIs:** Cost per trial, cost per demo, trial-to-paid conversion rate, pipeline generated
+
+    **Notes:** Smart Bidding requires sufficient conversion volume — set primary conversion actions to trial or demo events, not micro-conversions like page views, so the algorithm optimizes toward revenue-relevant actions.
+  </Accordion>
+
+  <Accordion title="E-commerce" icon="bag-shopping">
+    **Primary platforms:** Google Shopping / Performance Max, Meta (Feed + Reels), TikTok Shop
+
+    **Focus:** ROAS-first optimization with seasonal budget scaling. Shopping and PMax campaigns anchor the strategy; prospecting on Meta and TikTok drives top-of-funnel volume.
+
+    **Key KPIs:** ROAS, revenue, average order value, new customer acquisition cost
+
+    **Notes:** Product feed quality is a prerequisite — title optimization, accurate pricing, and complete attributes directly affect Shopping impression share and PMax asset group performance. Plan seasonal budget increases 2–3 weeks before peak periods so Smart Bidding can adapt.
+  </Accordion>
+
+  <Accordion title="Local service" icon="location-dot">
+    **Primary platforms:** Google Search, Local Services Ads (LSA)
+
+    **Focus:** Phone calls and direction requests from users within a defined geographic radius. LSAs provide Google Guaranteed badge trust signals for service businesses.
+
+    **Key KPIs:** Cost per call, cost per lead, call-to-appointment rate, local pack impression share
+
+    **Notes:** Use "Presence" location targeting, not "Presence or Interest" — the default setting wastes budget on users outside your service area who are merely interested in your city. Call tracking (separate numbers per campaign) is essential for accurate attribution.
+  </Accordion>
+
+  <Accordion title="B2B enterprise" icon="building">
+    **Primary platforms:** LinkedIn (ABM), Google Search (branded + intent)
+
+    **Focus:** Account-based marketing for long sales cycles (3–18 months). Pipeline metrics matter more than lead volume; a single enterprise deal can justify high CPLs that would be unacceptable for SMB leads.
+
+    **Key KPIs:** Pipeline generated, cost per sales-qualified lead (SQL), influenced revenue, win rate by channel
+
+    **Notes:** LinkedIn's audience targeting (job title, company size, seniority) is its differentiator over other platforms. Combine company list uploads with job title filters for true ABM. Expect CPCs of $5–$35 and plan budgets accordingly.
+  </Accordion>
+
+  <Accordion title="Info products" icon="graduation-cap">
+    **Primary platforms:** Meta, YouTube
+
+    **Focus:** Webinar and VSL (video sales letter) funnels with lead capture at the top and purchase at the bottom. Meta drives volume; YouTube builds awareness with longer-form content.
+
+    **Key KPIs:** Cost per lead, lead-to-attendee rate, attendee-to-purchase rate, cost per acquisition
+
+    **Notes:** Creative fatigue is the primary performance killer in this vertical. Refresh ad creative every 2–3 weeks. Test multiple hooks for the same core offer — the winning hook often outperforms by 3–5×.
+  </Accordion>
+
+  <Accordion title="Mobile app" icon="mobile-screen">
+    **Primary platforms:** Meta (app install campaigns), Google UAC (Universal App Campaigns)
+
+    **Focus:** App installs with downstream in-app event optimization. A Mobile Measurement Partner (MMP) such as Adjust, AppsFlyer, or Branch is required for accurate attribution across both platforms.
+
+    **Key KPIs:** Cost per install (CPI), lifetime value (LTV), LTV:CPI ratio, D7 and D30 retention, in-app event rates
+
+    **Notes:** Optimize toward post-install events (purchase, subscription, level completion) as quickly as possible — CPIs optimized on install volume alone tend to attract low-quality users. Both Meta and Google require MMP integration to pass in-app events back for Smart Bidding.
+  </Accordion>
+
+  <Accordion title="Real estate" icon="house">
+    **Primary platforms:** Google Search, Meta
+
+    **Focus:** Separate buyer and seller campaign tracks, each with distinct messaging and landing pages. Listing feeds enable dynamic ad content.
+
+    **Key KPIs:** Cost per lead, lead-to-appointment rate, cost per closed transaction
+
+    **Notes:** Real estate is a **Special Ad Category (Housing)** on Meta and Google. This restricts demographic targeting options — age, gender, and ZIP code radius targeting are limited by law. The template includes a compliance checklist. See the compliance note below.
+  </Accordion>
+
+  <Accordion title="Healthcare" icon="heart-pulse">
+    **Primary platforms:** Google Search, Meta (with restrictions)
+
+    **Focus:** Patient acquisition for healthcare providers, with strict limitations on what can be targeted and what data can be collected. HIPAA compliance affects pixel configuration, retargeting audiences, and data handling.
+
+    **Key KPIs:** Cost per appointment, cost per patient inquiry, call volume
+
+    **Notes:** Meta restricts health and wellness targeting. LegitScript certification is required for certain healthcare advertisers (addiction treatment, online pharmacy). Retargeting audiences built from health-condition pages may violate HIPAA — consult your compliance team before enabling. See the compliance note below.
+  </Accordion>
+
+  <Accordion title="Finance" icon="landmark">
+    **Primary platforms:** Google Search, Meta
+
+    **Focus:** Lead generation for financial products (loans, credit cards, insurance, investment services) with mandatory disclosure language in ad copy.
+
+    **Key KPIs:** Cost per application, cost per funded account, lead quality score
+
+    **Notes:** Finance advertising is a **Special Ad Category (Credit)** on Meta and a regulated category on Google. Required disclosures (APR, terms, licensing) must appear in ad copy and landing pages. The template includes a disclosure checklist. See the compliance note below.
+  </Accordion>
+
+  <Accordion title="Agency" icon="briefcase">
+    **Primary platforms:** Varies by client
+
+    **Focus:** Multi-client account management with consistent reporting frameworks. The template covers naming conventions that scale across clients, budget pacing dashboards, and white-label reporting structure.
+
+    **Key KPIs:** Per-client ROAS, MCC-level spend pacing, client retention, reporting cadence
+
+    **Notes:** The agency template is a management framework rather than a platform-specific playbook. It is most useful for structuring how you run audits and present results across multiple accounts.
+  </Accordion>
+
+  <Accordion title="Generic" icon="grid">
+    **Primary platforms:** Selected via questionnaire
+
+    **Focus:** Universal template for business types not covered above. Begins with a platform selection questionnaire based on audience demographics, budget, and sales cycle, then builds a tailored recommendation.
+
+    **Key KPIs:** Defined during questionnaire based on primary business goal
+
+    **Notes:** Use this template when your business type genuinely doesn't fit the categories above, or when you want Claude Ads to ask questions and reason through the platform selection with you rather than apply a preset.
+  </Accordion>
+</AccordionGroup>
+
+## Compliance-sensitive industries
+
+<Note>
+Real estate, healthcare, and finance automatically trigger additional compliance checks during both planning and auditing. These checks verify Special Ad Category declarations, required ad copy disclosures, restricted targeting configurations, and platform certification requirements. Do not skip these checks — violations can result in account suspension.
+</Note>
